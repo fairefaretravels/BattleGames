@@ -113,7 +113,6 @@ function tapCell(r,c){
   paintSelection();return;
  }
  selected=[key];paintSelection();
- }
 }
 function paintSelection(){document.querySelectorAll(".cell").forEach(el=>el.classList.toggle("picked",selected.includes(el.dataset.pos)))}
 function markCells(cells,word){
