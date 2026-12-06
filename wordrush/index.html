@@ -1,1 +1,140 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101321">
+<title>WordRush | Find It. Mark It. Beat the Clock.</title>
+<style>
+:root{--bg:#0d1020;--panel:#171c31;--panel2:#202741;--ink:#f5f7ff;--muted:#aab2ca;--lime:#b7ff5a;--pink:#ff5db1;--cyan:#50e5ff;--gold:#ffd166;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#263052 0,transparent 35%),radial-gradient(circle at 100% 30%,#332044 0,transparent 30%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit;border:0}.app{max-width:1050px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-size:clamp(25px,5vw,38px);font-weight:1000;letter-spacing:-1.5px}.brand span{color:var(--lime)}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid #ffffff25;background:#ffffff0b;padding:8px 12px;border-radius:999px;font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:16px}.panel{background:linear-gradient(145deg,#1b2139ed,#13182bed);border:1px solid #ffffff18;border-radius:22px;padding:18px;box-shadow:0 16px 45px #0003}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar button,.category button,.style button,.primary,.secondary{border-radius:12px;padding:10px 13px;background:#ffffff0d;border:1px solid #ffffff20;font-weight:750;font-size:13px}.toolbar button.active,.category button.active,.style button.active{background:#b7ff5a20;border-color:var(--lime);color:var(--lime)}.category{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.category button{padding:8px 10px}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.gamehead h2{margin:0;font-size:20px}.stats{display:flex;gap:8px}.stat{background:#ffffff0b;border:1px solid #ffffff16;border-radius:13px;padding:8px 11px;min-width:74px;text-align:center}.stat b{display:block;font-size:20px;line-height:1.1}.stat small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px}.timerbar{height:8px;background:#ffffff16;border-radius:9px;overflow:hidden;margin:0 0 14px}.timerfill{height:100%;width:100%;background:linear-gradient(90deg,var(--lime),var(--cyan),var(--pink));transition:width .25s linear}
+.boardwrap{position:relative}.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;user-select:none;touch-action:manipulation;transition:opacity .18s,filter .18s}.cell{aspect-ratio:1;display:grid;place-items:center;min-width:0;border-radius:9px;background:linear-gradient(145deg,#28314d,#1c233a);border:1px solid #ffffff12;font-weight:850;font-size:clamp(12px,2.3vw,19px);position:relative;transition:transform .16s,background .2s,border .2s;cursor:pointer}.cell:active{transform:scale(.91)}.cell.picked{background:#ffffff20;border-color:white;transform:scale(.94)}.cell.found{color:#101321;animation:pop .32s ease both}.cell.found::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%;pointer-events:none}.cell.mark-underline::after{content:"";position:absolute;left:8%;right:8%;bottom:17%;height:3px;background:currentColor;border-radius:4px}.cell.mark-strike::before{content:"";position:absolute;left:5%;right:5%;top:50%;height:3px;background:currentColor;transform:rotate(-12deg);border-radius:4px}.cell.mark-circle::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%}.cell.mark-classic{background:#ffffff20;box-shadow:inset 0 -4px 0 currentColor}.cell.hidden{opacity:0;filter:blur(4px);pointer-events:none}
+@keyframes pop{0%{transform:scale(.75);filter:brightness(2)}70%{transform:scale(1.13)}100%{transform:scale(1)}}
+.side h3{margin:0 0 12px}.wordlist{display:flex;flex-wrap:wrap;gap:8px}.word{padding:8px 10px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff16;font-size:12px;font-weight:800;letter-spacing:.6px;color:#d9def0}.word.done{text-decoration:line-through;color:var(--lime);border-color:#b7ff5a66;background:#b7ff5a12}.style{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}.style button{flex:1;min-width:70px}.style button span{display:block;font-size:11px;color:var(--muted);font-weight:500}.hint{color:var(--muted);font-size:12px;line-height:1.5}.primary{background:var(--lime);color:#101321;border:0;padding:12px 17px}.secondary{background:#ffffff12}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.message{min-height:24px;margin:10px 0 0;color:var(--gold);font-size:13px;font-weight:700}.overlay{position:absolute;inset:0;display:none;place-items:center;background:#0d1020df;border-radius:15px;text-align:center;padding:20px;z-index:3}.overlay.show{display:grid}.overlay h2{font-size:26px;margin:0 0 8px}.overlay p{color:var(--muted);max-width:340px}.overlay .primary{margin-top:8px}.instructions{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.55}.instructions b{color:var(--ink)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.app{padding:14px 10px 28px}.panel{padding:14px}.board{gap:3px}.cell{border-radius:6px}.top{align-items:flex-start}.stats{gap:5px}.stat{min-width:62px;padding:7px 8px}.stat b{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div><div class="brand">WORD<span>RUSH</span></div><div class="sub">Find it. Mark it. Beat the clock.</div></div><div class="pill" id="levelPill">LEVEL 1 · CLASSIC</div></header>
+  <div class="panel" style="margin-bottom:16px">
+    <div class="toolbar" aria-label="Level selection">
+      <button class="active" data-level="1">Level 1 · Warm Up</button><button data-level="2">Level 2 · Time Attack</button><button data-level="3">Level 3 · Vanishing Board</button>
+    </div>
+    <div class="category" aria-label="Categories">
+      <button class="active" data-category="Sports">Sports</button><button data-category="Animals">Animals</button><button data-category="Geography">Geography</button><button data-category="Arts">Arts</button><button data-category="Science">Science</button>
+    </div>
+  </div>
+  <main class="layout">
+    <section class="panel">
+      <div class="gamehead"><h2 id="categoryTitle">Sports Search</h2><div class="stats"><div class="stat"><b id="foundCount">0/8</b><small>Found</small></div><div class="stat"><b id="timeCount">∞</b><small>Time</small></div></div></div>
+      <div class="timerbar" id="timerBar" style="display:none"><div class="timerfill" id="timerFill"></div></div>
+      <div class="boardwrap">
+        <div class="board" id="board" aria-label="Word search board"></div>
+        <div class="overlay" id="overlay"><div><h2 id="overlayTitle">Round complete!</h2><p id="overlayText"></p><button class="primary" id="nextBtn">Play again</button></div></div>
+      </div>
+      <div class="message" id="message" aria-live="polite">Tap the first and last letter of a word in a straight line.</div>
+      <div class="actions"><button class="primary" id="newGame">New Board</button><button class="secondary" id="clearPick">Clear Selection</button></div>
+    </section>
+    <aside class="panel side">
+      <h3>Words to find</h3><div class="wordlist" id="wordList"></div>
+      <h3 style="margin-top:22px">Marking style</h3>
+      <div class="style">
+        <button class="active" data-style="circle">◯ Circle<span>Classic ring</span></button>
+        <button data-style="underline">＿ Traditional<span>Underline</span></button>
+        <button data-style="strike">╱ Strike<span>Cross it out</span></button>
+        <button data-style="classic">▰ Highlight<span>Solid mark</span></button>
+      </div>
+      <p class="hint">Choose how your found words look, then tap the first and last letters. Words run horizontally, vertically, or diagonally, forwards or backwards.</p>
+      <div class="instructions"><b>Scoring:</b> Every word found earns points and adds 5 seconds in timed levels. Find every word before the clock runs out.</div>
+    </aside>
+  </main>
+</div>
+<script>
+const BANK={
+ Sports:["SOCCER","TENNIS","BASEBALL","HOCKEY","CRICKET","GOLF","RUGBY","BOXING","VOLLEYBALL","SKATING","SWIMMING","FOOTBALL"],
+ Animals:["DOLPHIN","TIGER","ELEPHANT","PENGUIN","GIRAFFE","CHEETAH","OCTOPUS","KANGAROO","ZEBRA","EAGLE","RABBIT","TURTLE"],
+ Geography:["AFRICA","EUROPE","ASIA","ANTARCTICA","MOUNTAIN","DESERT","ISLAND","RIVER","VALLEY","OCEAN","BRAZIL","CANADA"],
+ Arts:["PAINTING","SCULPTURE","DANCING","THEATER","POETRY","MUSIC","PHOTOGRAPHY","DRAWING","CINEMA","POTTERY","DESIGN","BALLET"],
+ Science:["ATOM","PLANET","ENERGY","GRAVITY","OXYGEN","CELL","GALAXY","VOLCANO","MAGNET","ECOSYSTEM","NEURON","FOSSIL"]
+};
+const SIZE=12, DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+const COLORS=["#b7ff5a","#50e5ff","#ff5db1","#ffd166","#a78bfa","#ff916b","#75f0c2","#f78cff"];
+let level=1,category="Sports",style="circle",grid=[],placed={},words=[],selected=[],found=new Set(),seconds=0,maxSeconds=0,timer=null,hideTimer=null,boardVisible=true,roundOver=false,colorIndex=0,score=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function makeBoard(){
+ clearInterval(timer);clearInterval(hideTimer);roundOver=false;found.clear();selected=[];placed={};grid=Array.from({length:SIZE},()=>Array(SIZE).fill(""));
+ words=shuffle(BANK[category]).slice(0,8).sort((a,b)=>b.length-a.length);
+ for(const word of words){
+  let done=false;
+  for(let attempt=0;attempt<500&&!done;attempt++){
+   const [dr,dc]=DIRS[Math.floor(Math.random()*DIRS.length)],r=Math.floor(Math.random()*SIZE),c=Math.floor(Math.random()*SIZE);
+   const er=r+dr*(word.length-1),ec=c+dc*(word.length-1);
+   if(er<0||er>=SIZE||ec<0||ec>=SIZE)continue;
+   let ok=true;for(let i=0;i<word.length;i++){const v=grid[r+dr*i][c+dc*i];if(v&&v!==word[i])ok=false}
+   if(!ok)continue;
+   const cells=[];for(let i=0;i<word.length;i++){const rr=r+dr*i,cc=c+dc*i;grid[rr][cc]=word[i];cells.push(`${rr},${cc}`)}
+   placed[word]=cells;done=true;
+  }
+ }
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)if(!grid[r][c])grid[r][c]=alphabet[Math.floor(Math.random()*26)];
+ seconds=level===2?60:level===3?120:0;maxSeconds=seconds;boardVisible=true;
+ $("timerBar").style.display=level===1?"none":"block";$("timeCount").textContent=level===1?"∞":seconds;
+ $("levelPill").textContent=`LEVEL ${level} · ${["CLASSIC","TIME ATTACK","VANISHING BOARD"][level-1]}`;
+ $("categoryTitle").textContent=category+" Search";$("foundCount").textContent=`0/${words.length}`;$("message").textContent=level===1?"Find all 8 words. No clock, no excuses.":"Find words quickly. Each one gives you 5 extra seconds.";
+ $("overlay").classList.remove("show");renderBoard();renderWords();updateTimer();
+ if(level>=2)timer=setInterval(tick,1000);
+ if(level===3)hideTimer=setInterval(flickerBoard,6500);
+}
+function renderBoard(){
+ const b=$("board");b.innerHTML="";
+ grid.forEach((row,r)=>row.forEach((letter,c)=>{
+  const el=document.createElement("button");el.className="cell";el.textContent=letter;el.dataset.pos=`${r},${c}`;el.setAttribute("aria-label",`${letter} row ${r+1} column ${c+1}`);
+  el.addEventListener("click",()=>tapCell(r,c));b.appendChild(el);
+ }));
+}
+function renderWords(){
+ const w=$("wordList");w.innerHTML="";words.forEach(word=>{const el=document.createElement("div");el.className="word"+(found.has(word)?" done":"");el.textContent=word;w.appendChild(el)});
+}
+function tapCell(r,c){
+ if(roundOver||!boardVisible)return;const key=`${r},${c}`;
+ if(selected.length===0){selected=[key];paintSelection();$("message").textContent="Now tap the last letter of that word.";return}
+ if(selected.length===1){const first=selected[0].split(",").map(Number),dr=r-first[0],dc=c-first[1];
+  if(dr===0&&dc===0){selected=[];paintSelection();return}
+  const steps=Math.max(Math.abs(dr),Math.abs(dc));if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){selected=[key];paintSelection();$("message").textContent="Choose a straight line: horizontal, vertical, or diagonal.";return}
+  const sr=Math.sign(dr),sc=Math.sign(dc),cells=[];for(let i=0;i<=steps;i++)cells.push(`${first[0]+sr*i},${first[1]+sc*i}`);
+  selected=cells;const candidate=cells.map(k=>{const [rr,cc]=k.split(",").map(Number);return grid[rr][cc]}).join("");
+  const reverse=candidate.split("").reverse().join("");const match=words.find(w=>!found.has(w)&&(w===candidate||w===reverse));
+  if(match){found.add(match);markCells(cells,match);colorIndex++;if(level>=2){seconds+=5;updateTimer()}score+=100;$("foundCount").textContent=`${found.size}/${words.length}`;$("message").textContent=`${match} found! +100 points${level>=2?" · +5 seconds":""}`;renderWords();selected=[];if(found.size===words.length)finish(true)}
+  else{$("message").textContent="Not a word on this board. Try another line.";setTimeout(()=>{selected=[];paintSelection()},450)}
+  paintSelection();return;
+ }
+ selected=[key];paintSelection();
+ }
+}
+function paintSelection(){document.querySelectorAll(".cell").forEach(el=>el.classList.toggle("picked",selected.includes(el.dataset.pos)))}
+function markCells(cells,word){
+ const color=COLORS[(colorIndex)%COLORS.length];cells.forEach(k=>{const el=document.querySelector(`[data-pos="${k}"]`);if(!el)return;el.classList.remove("picked");el.classList.add("found",`mark-${style}`);el.style.color=color;el.style.animationDelay=(Math.random()*.16)+"s";});
+}
+function updateTimer(){$("timeCount").textContent=seconds;$("timerFill").style.width=Math.max(0,seconds/maxSeconds*100)+"%"}
+function tick(){if(roundOver)return;seconds--;updateTimer();if(seconds<=0)finish(false)}
+function flickerBoard(){
+ if(roundOver)return;boardVisible=false;$("board").classList.add("hidden");$("message").textContent="Board vanished! Remember the letters...";
+ setTimeout(()=>{if(roundOver)return;boardVisible=true;$("board").classList.remove("hidden");$("message").textContent="Board is back. Keep searching.";},1500);
+}
+function finish(won){
+ roundOver=true;clearInterval(timer);clearInterval(hideTimer);$("overlayTitle").textContent=won?"ALL WORDS FOUND!":"TIME'S UP!";
+ $("overlayText").textContent=won?`You found all ${words.length} words in ${category}. Score: ${score}.`:`You found ${found.size} of ${words.length} words. Score: ${score}.`;
+ $("nextBtn").textContent=won&&level<3?"Next Level":"Play Again";$("overlay").classList.add("show");
+ $("nextBtn").onclick=()=>{if(won&&level<3){level++;document.querySelectorAll("[data-level]").forEach(b=>b.classList.toggle("active",+b.dataset.level===level))}makeBoard()};
+}
+$("newGame").onclick=makeBoard;$("clearPick").onclick=()=>{selected=[];paintSelection();$("message").textContent="Selection cleared."};
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{level=+b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("active",x===b));makeBoard()});
+document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{category=b.dataset.category;document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));makeBoard()});
+document.querySelectorAll("[data-style]").forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll("[data-style]").forEach(x=>x.classList.toggle("active",x===b))});
+makeBoard();
+</script>
+</body></html>
