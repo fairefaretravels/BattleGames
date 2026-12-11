@@ -29,7 +29,10 @@ button.on{background:var(--deep)}
 #pad{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:620px}
 #stick{width:112px;height:112px;border-radius:50%;border:2px solid var(--gold);background:#08090Dcc;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 #knob{width:50px;height:50px;border-radius:50%;background:var(--red);border:3px solid var(--deep);pointer-events:none}
-#pad button{width:68px;height:60px;font-size:22px}#pad div{display:flex;gap:10px}#pad #nitro{width:104px;font-size:15px;background:linear-gradient(to top,#E52B35 var(--n,100%),#17191F var(--n,100%))}
+#pad button{width:68px;height:60px;font-size:22px}#pad div{display:flex;gap:10px}#pad #fire{width:80px;font-size:15px;background:var(--red);border-color:var(--gold)}#pad #fire.on{background:var(--deep);transform:scale(.93)}
+#pop{position:fixed;top:30%;left:0;right:0;text-align:center;font:400 30px Limelight,Georgia,serif;color:var(--gold);pointer-events:none;opacity:0;text-shadow:0 2px 8px #08090D}
+#pop.go-pop{animation:pop .8s ease-out}@keyframes pop{0%{opacity:1;transform:scale(1.5)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-40px)}}
+#pad #nitro{width:84px;font-size:15px;background:linear-gradient(to top,#E52B35 var(--n,100%),#17191F var(--n,100%))}
 .screen{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;background:#08090Da6;padding:24px 18px}
 .card{margin:auto;max-width:520px;text-align:center;touch-action:pan-y}
 h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-size:34px;color:var(--gold)}
@@ -51,6 +54,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   </div>
 </header>
 
+<div id="pop" aria-live="polite"></div>
 <div id="bottom">
   <div id="radio">
     <button id="play">Play</button>
@@ -60,7 +64,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   <div id="pad">
     <div id="stick" aria-label="Steering joystick"><div id="knob"></div></div>
     <div id="arrows" hidden><button id="left" aria-label="Steer left">◀</button><button id="right" aria-label="Steer right">▶</button></div>
-    <button id="nitro">Nitro</button>
+    <div><button id="fire">Fire</button><button id="nitro">Nitro</button></div>
   </div>
 </div>
 
@@ -71,10 +75,11 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
     <p><b>Emil Gordon Sr.</b>Father and artist. He knows these streets and the songs that came out of them.</p>
     <p><b>Emil Gordon Jr.</b>Son and artist. He carries the sound forward and won’t let anyone rename it.</p>
   </div>
-  <p><b>Your mission:</b> dodge the thief vans and barriers, and recover the gold records. Every 10 records shuts down a thief crew. One crash ends the ride.</p>
-  <p>Arrows or A/D steer, Space fires nitro, Esc pauses. On a phone, drag the joystick. You can switch to arrow buttons from the pause screen.</p>
+  <p><b>Your mission:</b> blast the thief vans, dodge the barriers, and recover the gold records. Every 10 records shuts down a thief crew. One crash ends the ride.</p>
+  <p>Arrows or A/D steer, Space fires nitro, F fires, Esc pauses. On a phone, drag the joystick. You can switch to arrow buttons from the pause screen.</p>
   <button class="go" id="startBtn">Start game</button>
   <p id="videoMsg" role="status" style="text-align:center;color:var(--gold)"></p>
+  <label style="display:block;font-size:13px">Test a video from this device <input id="pick" type="file" accept="video/*" style="max-width:100%"></label>
 </div></section>
 
 <section class="screen" id="paused" hidden><div class="card">
@@ -90,13 +95,14 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 'use strict';
 const $ = id => document.getElementById(id);
 const LANES = [-3.2, 0, 3.2];
-const input = { left:false, right:false, nitro:false, axis:0 };
+const input = { left:false, right:false, nitro:false, fire:false, axis:0 };
+let shots = [], wrecks = [], boom, wave;
 let stickId = null;
 let scene, camera, renderer, clock, car, body, wheels = [], fronts = [];
 let road = [], objects = [], sparks, streaks, geo = {}, mat = {};
 let state = 'START', S;
 
-const freshState = () => ({ score:0, dist:0, speed:28, time:0, nitro:100, boosting:false, spawn:30, tokenIn:20, shake:0, records:0, crews:0, bonus:0, safe:1 });
+const freshState = () => ({ score:0, dist:0, speed:28, time:0, nitro:100, boosting:false, spawn:30, tokenIn:20, shake:0, records:0, crews:0, vans:0, cool:0, bonus:0, safe:1 });
 
 /* ---------- Initialization ---------- */
 function init(){
@@ -112,7 +118,7 @@ function init(){
   scene.add(new THREE.HemisphereLight(0xF4F1EB, 0x17191F, .8));
   const sun = new THREE.DirectionalLight(0xF4F1EB, .7); sun.position.set(4,10,6); scene.add(sun);
   for (const [c,x] of [[0xE52B35,-7],[0xD9AD58,7]]){ const l = new THREE.PointLight(c,1.1,30); l.position.set(x,4,0); scene.add(l); }
-  createAssets(); createRoad(); createVehicle(); createParticles();
+  createAssets(); createRoad(); createVehicle(); createParticles(); createBlast();
   resize(); resetGame(); bindInput(); setupRadio(); setupVideo();
   requestAnimationFrame(animate);
 }
@@ -273,16 +279,73 @@ function updateEffects(dt, move){
   streaks.position.z = (streaks.position.z + move*1.4) % 40;
 }
 
+/* ---------- Weapons and explosions ---------- */
+function createBlast(){
+  const m = color => new THREE.MeshBasicMaterial({ color, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending });
+  boom = new THREE.Mesh(new THREE.SphereGeometry(1,16,12), m(0xE52B35));
+  wave = new THREE.Mesh(geo.ring, m(0xD9AD58)); wave.rotation.x = Math.PI/2;
+  boom.visible = wave.visible = false; scene.add(boom, wave);
+}
+function popup(text){
+  const p = $('pop'); p.textContent = text; p.classList.remove('go-pop'); void p.offsetWidth; p.classList.add('go-pop');
+}
+function explode(o, i){
+  objects.splice(i,1);
+  const thief = o.userData.type === 'thief', pts = thief ? 250 : 50;
+  S.bonus += pts; if (thief) S.vans++;
+  popup((thief ? 'Thief down +' : 'Boom +') + pts);
+  wrecks.push({ o, t:.9, vx:(Math.random()-.5)*14, vy:9+Math.random()*4, spin:(Math.random()-.5)*14 });
+  boom.position.set(o.position.x,1,o.position.z); wave.position.copy(boom.position);
+  boom.userData.t = 0; boom.visible = wave.visible = true;
+  burst(o.position, thief ? 0xD9AD58 : 0xE52B35); S.shake = .3;
+}
+function updateShots(dt, move){
+  S.cool -= dt;
+  if (input.fire && S.cool <= 0){
+    S.cool = .22;
+    for (const x of [-.45,.45]){
+      const b = box(scene, mat.goldGlow, .14,.14,1.8, car.position.x+x, .85, -2.6);
+      shots.push(b);
+    }
+  }
+  for (let i=shots.length-1;i>=0;i--){
+    const b = shots[i], prev = b.position.z; b.position.z -= 90*dt;
+    let j = objects.length-1;
+    for (; j>=0; j--){
+      const o = objects[j], u = o.userData;
+      if (u.type !== 'token' && Math.abs(o.position.x - b.position.x) < u.halfW+.15 &&
+          o.position.z + u.halfL >= b.position.z && o.position.z - u.halfL - move <= prev) break;
+    }
+    if (j >= 0){
+      if (objects[j].userData.type === 'barrier') burst(b.position, 0xF4F1EB); else explode(objects[j], j);
+    }
+    if (j >= 0 || b.position.z < -120){ scene.remove(b); shots.splice(i,1); }
+  }
+}
+function updateBlasts(dt, move){
+  for (let i=wrecks.length-1;i>=0;i--){
+    const w = wrecks[i]; w.t -= dt; w.vy -= 22*dt;
+    w.o.position.x += w.vx*dt; w.o.position.y += w.vy*dt; w.o.position.z += move*.5;
+    w.o.rotation.x += w.spin*dt; w.o.rotation.z += w.spin*.7*dt;
+    if (w.t <= 0){ scene.remove(w.o); wrecks.splice(i,1); }
+  }
+  if (!boom.visible) return;
+  const t = boom.userData.t += dt*2.2;
+  boom.scale.setScalar(.6 + t*3); wave.scale.setScalar(1 + t*8);
+  boom.material.opacity = wave.material.opacity = Math.max(0, 1-t);
+  if (t >= 1) boom.visible = wave.visible = false;
+}
+
 /* ---------- Input handling ---------- */
 function bindInput(){
-  const keys = { ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'nitro' };
+  const keys = { ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', Space:'nitro', KeyF:'fire' };
   addEventListener('keydown', e => {
     if (e.code === 'Escape'){ e.preventDefault(); return togglePause(); }
     const k = keys[e.code];
     if (k && state === 'PLAYING' && e.target.id !== 'vol'){ e.preventDefault(); input[k] = true; }
   });
   addEventListener('keyup', e => { const k = keys[e.code]; if (k) input[k] = false; });
-  for (const k of ['left','right','nitro']){
+  for (const k of ['left','right','nitro','fire']){
     const b = $(k), set = on => { input[k] = on; b.classList.toggle('on', on); };
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); });
     for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, () => set(false));
@@ -296,7 +359,7 @@ function bindInput(){
   addEventListener('blur', releaseInput);
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'PLAYING') togglePause(); });
 }
-function releaseInput(){ input.left = input.right = input.nitro = false; centerStick(); }
+function releaseInput(){ input.left = input.right = input.nitro = input.fire = false; centerStick(); }
 
 /* Analog joystick: push farther to steer faster; tracked by pointer so nitro works at the same time */
 function centerStick(){ stickId = null; input.axis = 0; $('knob').style.transform = ''; }
@@ -345,11 +408,22 @@ function setupRadio(){
 function setupVideo(){
   const v = $('bg'), msg = t => { $('videoMsg').textContent = t; };
   v.muted = true; v.defaultMuted = true;
-  const failed = () => {
+  let picked = false;
+  const failed = async () => {
     v.hidden = true;
-    const code = v.error && v.error.code;
-    msg(code === 3 ? '3dvid1.mp4 can’t be decoded. Re-export it as H.264 MP4.'
-      : '3dvid1.mp4 didn’t load. Check that it sits next to index.html with that exact name, and that it is an H.264 MP4.');
+    const h264 = 'Convert it to H.264 MP4.';
+    if (picked) return msg('This browser can’t play that video. ' + h264);
+    try {
+      const r = await fetch('3dvid1.mp4', { method:'HEAD', cache:'no-store' });
+      if (!r.ok) msg(`3dvid1.mp4 not found (error ${r.status}). Put it next to index.html with that exact name.`);
+      else if (+r.headers.get('content-length') < 2000) msg('3dvid1.mp4 is only a placeholder file. Upload the real video, without Git LFS.');
+      else msg('3dvid1.mp4 was found but can’t be played. ' + h264);
+    } catch(e){ msg('3dvid1.mp4 didn’t load. Open the game from your website, not a preview.'); }
+  };
+  $('pick').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    picked = true; v.hidden = false; msg('Loading your video…');
+    v.src = URL.createObjectURL(f); v.load(); playVideo();
   };
   v.onerror = failed;
   v.onplaying = () => { v.hidden = false; msg(''); };
@@ -371,7 +445,8 @@ function setState(next){
   $('over').hidden = next !== 'GAME OVER';
 }
 function resetGame(){
-  objects.forEach(o => scene.remove(o)); objects = [];
+  objects.concat(shots, wrecks.map(w => w.o)).forEach(o => scene.remove(o)); objects = []; shots = []; wrecks = [];
+  boom.visible = wave.visible = false; $('pop').classList.remove('go-pop');
   S = freshState();
   car.position.set(0,0,0); car.rotation.set(0,0,0); body.rotation.set(0,0,0);
   fronts.forEach(f => f.rotation.y = 0);
@@ -387,7 +462,7 @@ function togglePause(){
 function endGame(type){
   setState('GAME OVER'); S.shake = .6; burst(car.position, 0xE52B35);
   $('result').textContent = (type === 'thief' ? 'A thief van got you. ' : 'You crashed. ') +
-    `Score ${Math.floor(S.score)}. ${S.records} records recovered, ${S.crews} thief crews shut down.`;
+    `Score ${Math.floor(S.score)}. ${S.records} records recovered, ${S.crews} thief crews shut down, ${S.vans} thief vans blown up.`;
 }
 function updateHud(){
   $('score').textContent = Math.floor(S.score);
@@ -423,6 +498,7 @@ function update(dt){
     if (o.userData.type === 'token') o.rotation.y += dt*3;
     if (o.position.z > 14){ scene.remove(o); objects.splice(i,1); }
   }
+  updateShots(dt, move);
   S.spawn -= move;
   if (S.spawn <= 0){ spawnTraffic(); S.spawn = Math.max(27, S.speed*.8) + Math.random()*14; S.tokenIn = 12; }
   if (S.tokenIn > 0 && (S.tokenIn -= move) <= 0) spawnToken();
@@ -448,7 +524,7 @@ function animate(){
   const dt = Math.min(.05, clock.getDelta());
   let move = 0;
   if (state === 'PLAYING'){ move = update(dt); updateHud(); }
-  if (state !== 'PAUSED'){ updateEffects(dt, move); updateCamera(dt); }
+  if (state !== 'PAUSED'){ updateBlasts(dt, move); updateEffects(dt, move); updateCamera(dt); }
   renderer.render(scene, camera);
 }
 

@@ -17,8 +17,8 @@ Use an H.264 MP4 so it plays on iPhone and Android. A short loop under about 10 
 4. After a minute or two, open `https://YOUR-USERNAME.github.io/city-jazz/`.
 
 ## Test on a real device before launch
-- [ ] Start, steer, nitro, pause, restart
-- [ ] Holding the buttons on iPhone and Android, with no page scrolling
+- [ ] Start, steer, fire, nitro, pause, restart
+- [ ] Joystick (and arrow buttons) with nitro held, on iPhone and Android, with no page scrolling
 - [ ] The video plays and loops
 - [ ] Radio Play, Pause and volume
 - [ ] Rotating the phone and resizing the window
