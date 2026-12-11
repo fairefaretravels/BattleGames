@@ -11,6 +11,8 @@
 html,body{width:100%;height:100%;overflow:hidden;position:fixed;overscroll-behavior:none;color:var(--white);font:500 15px/1.45 Barlow,system-ui,sans-serif;background:linear-gradient(#08090D,#941C29 48%,#17191F 62%,#08090D)}
 #bg,#shade,canvas{position:fixed;inset:0;width:100%;height:100%}
 #bg{object-fit:cover}
+/* YouTube background: a 16:9 frame scaled to cover the screen, never takes taps */
+#yt{position:fixed;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);border:0;pointer-events:none}
 /* warm vignette over the video so the 3D layer and the video feel like one scene */
 #shade{background:radial-gradient(ellipse at 50% 55%,transparent 50%,#08090Dab),linear-gradient(#08090D99,#08090D22 45%,#2a10186a)}
 /* the road fades into the video at the horizon; --hz is set from JS so it follows the "Lower the street" slider */
@@ -46,6 +48,26 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 [hidden]{display:none!important}
 @media (max-height:500px){#pad{max-width:none}}
 
+/* Background source switch: Main / Video Upload / Video (YouTube) */
+.srcSwitch{margin-top:14px;text-align:center}
+.srcSwitch>span{display:block;font-size:12px;color:var(--gold);margin-bottom:6px}
+.srcSwitch div{display:flex;justify-content:center;gap:6px}
+.srcSwitch button{flex:1;max-width:160px;padding:0 8px;font-size:13px;min-height:42px;touch-action:manipulation}
+.srcSwitch button.on{background:var(--red);border-color:var(--white)}
+
+/* Splash screen */
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;text-align:center;padding:24px 18px calc(env(safe-area-inset-bottom) + 36px);background:radial-gradient(ellipse at 50% 40%,#941C29,#08090D 75%);transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+#splashImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#splash::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#08090D55,transparent 35%,#08090Dcc 80%,#08090D)}
+#splash>*:not(#splashImg){position:relative;z-index:2}
+#splash small{color:var(--gold);font-size:12px;letter-spacing:.14em}
+#splash h1{text-shadow:0 0 24px #E52B3599}
+#splash p{color:var(--gold);max-width:420px;text-align:center}
+#splashGo{background:var(--red);border-color:var(--white);font-size:18px;padding:0 40px;min-height:52px;animation:splashPulse 1.6s ease-in-out infinite}
+@keyframes splashPulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#splashGo{animation:none}#splash{transition:none}}
+
 #streak{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 68px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:3px 11px;background:#08090Dcc;border:1px solid #D9AD5866;border-radius:99px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap;pointer-events:none}
 #streak i{position:relative;display:block;width:64px;height:5px;border-radius:3px;background:#F4F1EB33;overflow:hidden}
 #streak u{position:absolute;inset:0;background:var(--gold);text-decoration:none;transform-origin:left;transform:scaleX(var(--p,0))}
@@ -69,6 +91,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 </head>
 <body>
 <video id="bg" autoplay muted loop playsinline preload="auto"></video>
+<iframe id="yt" hidden title="YouTube background" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" aria-hidden="true"></iframe>
 <div id="shade"></div>
 
 <header id="top">
@@ -101,13 +124,29 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   <p><b>Your mission:</b> blast the thief vans, dodge the barriers, and recover the gold records. Every 10 records shuts down a thief crew. One crash ends the ride.</p>
   <p>Arrows or A/D steer, Space fires nitro, F fires, Esc pauses. On a phone, drag the joystick. Tap ♪ (top left) for the radio. You can switch to arrow buttons from the pause screen.</p>
   <p id="trophy" hidden style="text-align:center;color:var(--gold)"></p>
-  <button class="go" id="startBtn">Start game</button>
+  <div class="srcSwitch" role="group" aria-label="Background">
+    <span>Background</span>
+    <div>
+      <button type="button" data-src="main" class="on" aria-pressed="true">Main</button>
+      <button type="button" data-src="upload" aria-pressed="false">Video Upload</button>
+      <button type="button" data-src="youtube" aria-pressed="false">Video (YouTube)</button>
+    </div>
+  </div>
   <p id="videoMsg" role="status" style="text-align:center;color:var(--gold)"></p>
-  <label style="display:block;font-size:13px">Test a video from this device <input id="pick" type="file" accept="video/*" style="max-width:100%"></label>
+  <button class="go" id="startBtn">Start game</button>
+  <input id="pick" type="file" accept="video/*" hidden>
 </div></section>
 
 <section class="screen" id="paused" hidden><div class="card">
   <h2>Paused</h2><button class="go" id="resumeBtn">Resume</button> <button class="go" id="quitBtn">Restart</button><br><button class="go" id="modeBtn">Use arrow buttons</button>
+  <div class="srcSwitch" role="group" aria-label="Background">
+    <span>Background</span>
+    <div>
+      <button type="button" data-src="main" class="on" aria-pressed="true">Main</button>
+      <button type="button" data-src="upload" aria-pressed="false">Video Upload</button>
+      <button type="button" data-src="youtube" aria-pressed="false">Video (YouTube)</button>
+    </div>
+  </div>
   <p style="text-align:center;font-size:13px;color:var(--gold);margin-top:16px">MACKINTHEDARK RADIO: <span id="status">Tap ♪ to tune in</span></p>
   <label style="display:block;text-align:center">Radio volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></label>
   <label style="display:block;margin-top:10px">Lower the street <input id="drop" type="range" min="0" max="0.34" step="0.01" style="vertical-align:middle;accent-color:#E52B35"></label>
@@ -117,12 +156,25 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   <h2>Game over</h2><p id="result" style="text-align:center"></p><button class="go" id="restartBtn">Restart</button>
 </div></section>
 
+<!-- Splash screen. Put your photo next to index.html named splash.jpg (or change SPLASH_PHOTOS in the script). -->
+<section id="splash" aria-label="Welcome">
+  <img id="splashImg" alt="" hidden>
+  <small>SENSTACK ARCADE</small>
+  <h1>REDLINE</h1>
+  <p>City Jazz. Detroit’s sound, protected.</p>
+  <button id="splashGo" type="button">Tap to enter</button>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const LANES = [-3.2, 0, 3.2];
 const input = { left:false, right:false, nitro:false, fire:false, axis:0 };
+
+/* ---------- Splash and background settings ---------- */
+const SPLASH_PHOTOS = ['splash.jpg','splash.png','splash.jpeg','splash.webp','../splash.jpg']; // first one that loads is used
+const YT_PLAYLIST = 'OLAK5uy_nxZt6Pn2K4JfqSJulcnrpxgRlHoUozmqM';
 
 /* ---------- Hidden achievement settings (edit these to tune the challenge) ---------- */
 const CONFIG = {
@@ -158,8 +210,22 @@ let state = 'START', S;
 const freshState = () => ({ score:0, dist:0, speed:28, time:0, nitro:100, boosting:false, spawn:30, tokenIn:20, shake:0, records:0, crews:0, vans:0, cool:0, bonus:0, safe:1,
   straight:{ lane:1, from:0, marks:0, shown:false, done:false } });
 
+/* ---------- Splash screen ---------- */
+function setupSplash(){
+  const img = $('splashImg'), sp = $('splash');
+  let i = 0;
+  img.onload = () => { img.hidden = false; };
+  img.onerror = () => { if (i < SPLASH_PHOTOS.length) img.src = SPLASH_PHOTOS[i++]; else img.hidden = true; };
+  img.onerror();
+  $('splashGo').onclick = () => {
+    sp.classList.add('out');
+    setTimeout(() => { sp.hidden = true; }, 650);
+  };
+}
+
 /* ---------- Initialization ---------- */
 function init(){
+  setupSplash();
   if (!window.THREE){ $('startBtn').textContent = '3D engine failed to load. Check connection and reload.'; $('startBtn').disabled = true; return; }
   try { renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); }
   catch(e){ $('startBtn').textContent = 'WebGL is unavailable on this device'; $('startBtn').disabled = true; return; }
@@ -625,13 +691,24 @@ function setupRadio(){
   audio.onpause = () => { if (want && audio.paused) stop('Paused'); };
   $('vol').oninput = e => { audio.volume = +e.target.value; audio.muted = audio.volume === 0; };
 }
+
+/* Background source: Main (3dvid1.mp4), Video Upload (a file from this device), Video (YouTube playlist) */
 function setupVideo(){
-  const v = $('bg'), msg = t => { $('videoMsg').textContent = t; };
+  const v = $('bg'), yt = $('yt'), msg = t => { $('videoMsg').textContent = t; };
   v.muted = true; v.defaultMuted = true;
-  let picked = false, next = 0;
+  let picked = false, next = 0, mode = 'main', uploadUrl = '';
   const paths = ['3dvid1.mp4','../3dvid1.mp4','3dvid1.MP4','../3dvid1.MP4'];
+  const ytUrl = 'https://www.youtube.com/embed/videoseries?list=' + YT_PLAYLIST +
+    '&autoplay=1&loop=1&controls=0&disablekb=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3';
+
+  const markButtons = m => document.querySelectorAll('.srcSwitch button').forEach(b => {
+    const on = b.dataset.src === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+  const stopYouTube = () => { yt.hidden = true; if (yt.getAttribute('src')) yt.removeAttribute('src'); };
   const tryNext = () => { v.hidden = false; v.src = paths[next++]; playVideo(); };
+
   const failed = async () => {
+    if (mode === 'youtube') return;
     if (!picked && next < paths.length) return tryNext();
     v.hidden = true;
     const h264 = 'Convert it to H.264 MP4.';
@@ -643,18 +720,35 @@ function setupVideo(){
       else msg('3dvid1.mp4 was found but can’t be played. ' + h264);
     } catch(e){ msg('3dvid1.mp4 didn’t load. Open the game from your website, not a preview.'); }
   };
+
+  function setMode(m){
+    if (m === 'upload' && !uploadUrl) return $('pick').click(); // ask for a file first; mode switches once one is chosen
+    mode = m; markButtons(m); msg('');
+    if (m === 'youtube'){
+      v.pause(); v.hidden = true;
+      yt.src = ytUrl; yt.hidden = false;
+      msg('YouTube playlist is loading. Some tracks may be blocked from embedding.');
+      setTimeout(() => { if (mode === 'youtube') msg(''); }, 5000);
+      return;
+    }
+    stopYouTube();
+    if (m === 'upload'){ picked = true; v.hidden = false; v.src = uploadUrl; v.load(); playVideo(); }
+    else { picked = false; next = 0; tryNext(); }
+  }
+
+  document.querySelectorAll('.srcSwitch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.src)));
   $('pick').onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
-    picked = true; v.hidden = false; msg('Loading your video…');
-    v.src = URL.createObjectURL(f); v.load(); playVideo();
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return markButtons(mode);
+    if (uploadUrl) URL.revokeObjectURL(uploadUrl);
+    uploadUrl = URL.createObjectURL(f); msg('Loading your video…'); setMode('upload');
   };
   v.onerror = failed;
-  v.onplaying = () => { v.hidden = false; msg(''); };
+  v.onplaying = () => { if (mode !== 'youtube'){ v.hidden = false; msg(''); } };
   tryNext();
   document.addEventListener('pointerdown', playVideo);
 }
 function playVideo(){
-  const v = $('bg'); if (!v.paused || v.error || !v.src) return;
+  const v = $('bg'); if ($('yt').getAttribute('src') || !v.paused || v.error || !v.src) return;
   const p = v.play();
   if (p) p.catch(() => { if (!v.error) $('videoMsg').textContent = 'Video is waiting. Tap the screen to play it.'; });
 }
