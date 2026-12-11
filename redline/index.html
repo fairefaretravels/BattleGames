@@ -1,62 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-<title>REDLINE: City Jazz | Free 3D Racing Game | SENSTACK ARCADE</title>
-
-<meta name="description" content="Enter REDLINE: City Jazz, a cinematic 3D racing game from SENSTACK ARCADE. Hit the streets, experience the atmosphere, and take on an immersive arcade driving experience.">
-
-<meta name="keywords" content="REDLINE City Jazz, 3D racing game, online racing game, free arcade games, browser racing game, car driving game, SENSTACK ARCADE, online arcade games">
-
-<meta name="author" content="SENSTACK ARCADE">
-
-<meta name="robots" content="index, follow, max-image-preview:large">
-
-<meta name="theme-color" content="#080808">
-
-<link rel="canonical" href="https://garden-of-terror.vercel.app/redline/">
-
-<!-- Open Graph / Facebook / Social Sharing -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="REDLINE: City Jazz | SENSTACK ARCADE">
-<meta property="og:description" content="Take the wheel in REDLINE: City Jazz, a cinematic 3D racing experience from SENSTACK ARCADE.">
-<meta property="og:image" content="Cruizn-promo%202.png">
-<meta property="og:image:alt" content="REDLINE City Jazz racing game promotional artwork">
-<meta property="og:site_name" content="SENSTACK ARCADE">
-
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="REDLINE: City Jazz | SENSTACK ARCADE">
-<meta name="twitter:description" content="Experience cinematic 3D arcade racing in REDLINE: City Jazz.">
-<meta name="twitter:image" content="Cruizn-promo%202.png">
-<meta name="twitter:image:alt" content="REDLINE City Jazz racing game promotional artwork">
-
-<!-- Mobile and browser appearance -->
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="REDLINE">
-
-<!-- Structured Data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "REDLINE: City Jazz",
-  "description": "A cinematic 3D arcade racing game from SENSTACK ARCADE.",
-  "genre": ["Racing", "Arcade"],
-  "gamePlatform": "Web Browser",
-  "applicationCategory": "Game",
-  "author": {
-    "@type": "Organization",
-    "name": "SENSTACK ARCADE"
-  },
-  "image": "Cruizn-promo%202.png",
-  "url": "https://garden-of-terror.vercel.app/redline/"
-}
-</script>
-
-</head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>REDLINE: City Jazz | SENSTACK ARCADE</title>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#E52B35;--deep:#941C29;--gold:#D9AD58;--char:#17191F;--black:#08090D;--white:#F4F1EB}
@@ -79,7 +26,9 @@ button.on{background:var(--deep)}
 #radio{display:flex;align-items:center;gap:10px;background:#08090De6;border:1px solid #D9AD5866;border-radius:10px;padding:5px 10px;max-width:100%}
 #radio div{font-size:11px;font-weight:700}#radio span{display:block;color:var(--gold);font-weight:500}
 #vol{width:70px;accent-color:#E52B35}
-#pad{display:flex;justify-content:space-between;width:100%;max-width:620px}
+#pad{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:620px}
+#stick{width:112px;height:112px;border-radius:50%;border:2px solid var(--gold);background:#08090Dcc;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#knob{width:50px;height:50px;border-radius:50%;background:var(--red);border:3px solid var(--deep);pointer-events:none}
 #pad button{width:68px;height:60px;font-size:22px}#pad div{display:flex;gap:10px}#pad #nitro{width:104px;font-size:15px;background:linear-gradient(to top,#E52B35 var(--n,100%),#17191F var(--n,100%))}
 .screen{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;background:#08090De8;padding:24px 18px}
 .card{margin:auto;max-width:520px;text-align:center;touch-action:pan-y}
@@ -109,7 +58,8 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
     <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
   </div>
   <div id="pad">
-    <div><button id="left" aria-label="Steer left">◀</button><button id="right" aria-label="Steer right">▶</button></div>
+    <div id="stick" aria-label="Steering joystick"><div id="knob"></div></div>
+    <div id="arrows" hidden><button id="left" aria-label="Steer left">◀</button><button id="right" aria-label="Steer right">▶</button></div>
     <button id="nitro">Nitro</button>
   </div>
 </div>
@@ -122,12 +72,12 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
     <p><b>Emil Gordon Jr.</b>Son and artist. He carries the sound forward and won’t let anyone rename it.</p>
   </div>
   <p><b>Your mission:</b> dodge the thief vans and barriers, and recover the gold records. Every 10 records shuts down a thief crew. One crash ends the ride.</p>
-  <p>Arrows or A/D steer, Space fires nitro, Esc pauses. On a phone, hold the buttons.</p>
+  <p>Arrows or A/D steer, Space fires nitro, Esc pauses. On a phone, drag the joystick. You can switch to arrow buttons from the pause screen.</p>
   <button class="go" id="startBtn">Start game</button>
 </div></section>
 
 <section class="screen" id="paused" hidden><div class="card">
-  <h2>Paused</h2><button class="go" id="resumeBtn">Resume</button> <button class="go" id="quitBtn">Restart</button>
+  <h2>Paused</h2><button class="go" id="resumeBtn">Resume</button> <button class="go" id="quitBtn">Restart</button><br><button class="go" id="modeBtn">Use arrow buttons</button>
 </div></section>
 
 <section class="screen" id="over" hidden><div class="card">
@@ -139,7 +89,8 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 'use strict';
 const $ = id => document.getElementById(id);
 const LANES = [-3.2, 0, 3.2];
-const input = { left:false, right:false, nitro:false };
+const input = { left:false, right:false, nitro:false, axis:0 };
+let stickId = null;
 let scene, camera, renderer, clock, car, body, wheels = [], fronts = [];
 let road = [], objects = [], sparks, streaks, geo = {}, mat = {};
 let state = 'START', S;
@@ -335,6 +286,7 @@ function bindInput(){
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); });
     for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, () => set(false));
   }
+  bindJoystick();
   document.addEventListener('touchmove', e => { if (state === 'PLAYING' && e.target.id !== 'vol') e.preventDefault(); }, { passive:false });
   document.addEventListener('contextmenu', e => e.preventDefault());
   $('startBtn').onclick = $('restartBtn').onclick = $('quitBtn').onclick = startGame;
@@ -343,7 +295,31 @@ function bindInput(){
   addEventListener('blur', releaseInput);
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'PLAYING') togglePause(); });
 }
-function releaseInput(){ input.left = input.right = input.nitro = false; }
+function releaseInput(){ input.left = input.right = input.nitro = false; centerStick(); }
+
+/* Analog joystick: push farther to steer faster; tracked by pointer so nitro works at the same time */
+function centerStick(){ stickId = null; input.axis = 0; $('knob').style.transform = ''; }
+function moveStick(e){
+  if (e.pointerId !== stickId) return;
+  const r = $('stick').getBoundingClientRect();
+  const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width/2)/36));
+  input.axis = Math.abs(x) < .12 ? 0 : x;
+  $('knob').style.transform = `translateX(${x*36}px)`;
+}
+function bindJoystick(){
+  const s = $('stick');
+  s.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (stickId !== null) return;
+    stickId = e.pointerId; s.setPointerCapture(stickId); moveStick(e);
+  });
+  s.addEventListener('pointermove', moveStick);
+  for (const ev of ['pointerup','pointercancel','lostpointercapture']) s.addEventListener(ev, e => { if (e.pointerId === stickId) centerStick(); });
+  $('modeBtn').onclick = () => {
+    const useArrows = $('arrows').hidden;
+    $('arrows').hidden = !useArrows; $('stick').hidden = useArrows; releaseInput();
+    $('modeBtn').textContent = useArrows ? 'Use joystick' : 'Use arrow buttons';
+  };
+}
 
 /* ---------- Radio and video ---------- */
 function setupRadio(){
@@ -417,7 +393,7 @@ function update(dt){
   const move = S.speed*dt;
   S.dist += move; S.score = S.dist + S.bonus;
 
-  const steer = (input.right?1:0) - (input.left?1:0);
+  const steer = Math.max(-1, Math.min(1, (input.right?1:0) - (input.left?1:0) + input.axis));
   car.position.x = Math.max(-4, Math.min(4, car.position.x + steer*11*dt));
   const ease = Math.min(1, dt*8);
   car.rotation.y += (-steer*.09 - car.rotation.y)*ease;
