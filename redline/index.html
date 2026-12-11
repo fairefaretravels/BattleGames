@@ -40,10 +40,11 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 .crew p{border-top:2px solid var(--gold);padding-top:8px;margin:0}.crew b{display:block;color:var(--gold)}
 .go{background:var(--red);border-color:var(--red);font-size:18px;padding:0 36px;min-height:50px;margin-top:12px}
 [hidden]{display:none!important}
+@media (max-height:500px){#pad{max-width:none}#radio{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap}#vol{width:50px}}
 </style>
 </head>
 <body>
-<video id="bg" src="3dvid1.mp4" autoplay muted loop playsinline preload="auto"></video>
+<video id="bg" autoplay muted loop playsinline preload="auto"></video>
 <div id="shade"></div>
 
 <header id="top">
@@ -84,6 +85,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 
 <section class="screen" id="paused" hidden><div class="card">
   <h2>Paused</h2><button class="go" id="resumeBtn">Resume</button> <button class="go" id="quitBtn">Restart</button><br><button class="go" id="modeBtn">Use arrow buttons</button>
+  <label style="display:block;margin-top:16px">Lower the street <input id="drop" type="range" min="0" max="0.26" step="0.01" style="vertical-align:middle;accent-color:#E52B35"></label>
 </div></section>
 
 <section class="screen" id="over" hidden><div class="card">
@@ -96,6 +98,8 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 const $ = id => document.getElementById(id);
 const LANES = [-3.2, 0, 3.2];
 const input = { left:false, right:false, nitro:false, fire:false, axis:0 };
+let drop = .17;
+try { const d = parseFloat(localStorage.getItem('redline-drop')); if (d >= 0 && d <= .26) drop = d; } catch(e){}
 let shots = [], wrecks = [], boom, wave;
 let stickId = null;
 let scene, camera, renderer, clock, car, body, wheels = [], fronts = [];
@@ -191,9 +195,9 @@ function createRoad(){
   const signs = ['GREEKTOWN','MONROE STREET','CITY JAZZ','DETROIT'].map(t => new THREE.MeshBasicMaterial({ map:signTexture(t) }));
   const plane = new THREE.PlaneGeometry(4,1);
   for (let i=0;i<10;i++) for (const s of [-1,1]){
-    const b = new THREE.Group(), h = 4 + (i*7+s+8)%6;
+    const b = new THREE.Group(), h = 2.5 + (i*7+s+8)%4;
     box(b, i%2 ? mat.carbon : mat.thief, 4,h,8, 0,h/2,0);
-    for (let y=2.6;y<h-.6;y+=1.4) for (const z of [-2.4,0,2.4]) box(b, (i+y|0)%3 ? mat.gold : mat.paint, .05,.7,1, -s*2.02,y,z);
+    for (let y=1.1;y<h-.4;y+=1.2) for (const z of [-2.4,0,2.4]) box(b, (i+y|0)%3 ? mat.gold : mat.paint, .05,.7,1, -s*2.02,y,z);
     const sign = new THREE.Mesh(plane, signs[(i+(s>0?2:0))%4]);
     sign.position.set(-s*2.1,1.5,0); sign.rotation.y = -s*Math.PI/2.6; b.add(sign);
     scenery(b, s*11,0,-i*14);
@@ -351,6 +355,8 @@ function bindInput(){
     for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, () => set(false));
   }
   bindJoystick();
+  $('drop').value = drop;
+  $('drop').oninput = e => { drop = +e.target.value; applyView(); try { localStorage.setItem('redline-drop', drop); } catch(err){} };
   document.addEventListener('touchmove', e => { if (state === 'PLAYING' && e.target.id !== 'vol') e.preventDefault(); }, { passive:false });
   document.addEventListener('contextmenu', e => e.preventDefault());
   $('startBtn').onclick = $('restartBtn').onclick = $('quitBtn').onclick = startGame;
@@ -408,8 +414,11 @@ function setupRadio(){
 function setupVideo(){
   const v = $('bg'), msg = t => { $('videoMsg').textContent = t; };
   v.muted = true; v.defaultMuted = true;
-  let picked = false;
+  let picked = false, next = 0;
+  const paths = ['3dvid1.mp4','../3dvid1.mp4','3dvid1.MP4','../3dvid1.MP4'];
+  const tryNext = () => { v.hidden = false; v.src = paths[next++]; playVideo(); };
   const failed = async () => {
+    if (!picked && next < paths.length) return tryNext();
     v.hidden = true;
     const h264 = 'Convert it to H.264 MP4.';
     if (picked) return msg('This browser can’t play that video. ' + h264);
@@ -427,12 +436,11 @@ function setupVideo(){
   };
   v.onerror = failed;
   v.onplaying = () => { v.hidden = false; msg(''); };
-  if (v.error) failed();
+  tryNext();
   document.addEventListener('pointerdown', playVideo); // retry on tap if autoplay was blocked
-  playVideo();
 }
 function playVideo(){
-  const v = $('bg'); if (!v.paused || v.error) return;
+  const v = $('bg'); if (!v.paused || v.error || !v.src) return;
   const p = v.play();
   if (p) p.catch(() => { if (!v.error) $('videoMsg').textContent = 'Video is waiting. Tap the screen to play it.'; });
 }
@@ -529,9 +537,15 @@ function animate(){
 }
 
 /* ---------- Resize handling ---------- */
+// Slides the whole 3D scene down the screen to reveal more of the video
+function applyView(){
+  const w = innerWidth, h = innerHeight, d = w < h ? drop : drop*.5;
+  camera.setViewOffset(w, h, 0, -h*d, w, h);
+}
 function resize(){
-  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth/innerHeight;
   renderer.setSize(innerWidth, innerHeight);
+  applyView();
 }
 
 init();
