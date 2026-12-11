@@ -41,6 +41,28 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 .go{background:var(--red);border-color:var(--red);font-size:18px;padding:0 36px;min-height:50px;margin-top:12px}
 [hidden]{display:none!important}
 @media (max-height:500px){#pad{max-width:none}#radio{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap}#vol{width:50px}}
+
+/* Straight Shot: small challenge pill under the header, never over the road or controls */
+#streak{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 68px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:3px 11px;background:#08090Dcc;border:1px solid #D9AD5866;border-radius:99px;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap;pointer-events:none}
+#streak i{position:relative;display:block;width:64px;height:5px;border-radius:3px;background:#F4F1EB33;overflow:hidden}
+#streak u{position:absolute;inset:0;background:var(--gold);text-decoration:none;transform-origin:left;transform:scaleX(var(--p,0))}
+#streak s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--black);text-decoration:none}
+#streak b{color:var(--white);font-variant-numeric:tabular-nums}
+#streak.hit{animation:ssPulse .5s ease-out 2;border-color:var(--gold)}
+#streak.lost{color:var(--red);border-color:var(--red)}
+@keyframes ssPulse{50%{transform:translateX(-50%) scale(1.14)}}
+
+/* Straight Shot: celebration (does not capture touches, so driving continues) */
+#cele{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.ss-card{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 100px);width:min(92vw,440px);transform:translateX(-50%);text-align:center;padding:14px 18px;background:#08090Df2;border:2px solid var(--gold);border-radius:12px;box-shadow:0 0 36px #D9AD5888;animation:ssIn .6s cubic-bezier(.2,1.4,.4,1) both,ssOut .6s 5.2s ease-in forwards}
+.ss-card h2{font-size:clamp(20px,5.6vw,28px);line-height:1.15}
+.ss-card p{margin-top:6px;font-size:13px}
+.ss-card small{display:block;margin-top:6px;font-size:12px;color:var(--gold)}
+@keyframes ssIn{from{opacity:0;transform:translateX(-50%) scale(.5)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes ssOut{to{opacity:0}}
+#confetti i{position:absolute;top:-24px;width:9px;height:15px;animation:ssFall var(--t) linear var(--w) forwards}
+@keyframes ssFall{to{transform:translate3d(var(--dx),112vh,0) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){#confetti{display:none}.ss-card{animation:none}#streak.hit{animation:none}}
 </style>
 </head>
 <body>
@@ -55,7 +77,9 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   </div>
 </header>
 
+<div id="streak" hidden aria-hidden="true"><span id="streakLbl">Straight Shot</span><i id="streakBar"><u></u></i><b id="streakMi">0.0 / 7 mi</b></div>
 <div id="pop" aria-live="polite"></div>
+<div id="cele" hidden><div id="confetti"></div><div class="ss-card" role="status"><h2 id="ssMsg"></h2><p id="ssSub"></p><small id="ssCode"></small></div></div>
 <div id="bottom">
   <div id="radio">
     <button id="play">Play</button>
@@ -78,6 +102,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
   </div>
   <p><b>Your mission:</b> blast the thief vans, dodge the barriers, and recover the gold records. Every 10 records shuts down a thief crew. One crash ends the ride.</p>
   <p>Arrows or A/D steer, Space fires nitro, F fires, Esc pauses. On a phone, drag the joystick. You can switch to arrow buttons from the pause screen.</p>
+  <p id="trophy" hidden style="text-align:center;color:var(--gold)"></p>
   <button class="go" id="startBtn">Start game</button>
   <p id="videoMsg" role="status" style="text-align:center;color:var(--gold)"></p>
   <label style="display:block;font-size:13px">Test a video from this device <input id="pick" type="file" accept="video/*" style="max-width:100%"></label>
@@ -85,7 +110,7 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 
 <section class="screen" id="paused" hidden><div class="card">
   <h2>Paused</h2><button class="go" id="resumeBtn">Resume</button> <button class="go" id="quitBtn">Restart</button><br><button class="go" id="modeBtn">Use arrow buttons</button>
-  <label style="display:block;margin-top:16px">Lower the street <input id="drop" type="range" min="0" max="0.26" step="0.01" style="vertical-align:middle;accent-color:#E52B35"></label>
+  <label style="display:block;margin-top:16px">Lower the street <input id="drop" type="range" min="0" max="0.34" step="0.01" style="vertical-align:middle;accent-color:#E52B35"></label>
 </div></section>
 
 <section class="screen" id="over" hidden><div class="card">
@@ -98,15 +123,37 @@ h1{font-size:clamp(40px,12vw,68px);color:var(--red);line-height:1.05}h2{font-siz
 const $ = id => document.getElementById(id);
 const LANES = [-3.2, 0, 3.2];
 const input = { left:false, right:false, nitro:false, fire:false, axis:0 };
-let drop = .17;
-try { const d = parseFloat(localStorage.getItem('redline-drop')); if (d >= 0 && d <= .26) drop = d; } catch(e){}
+
+/* ---------- Hidden achievement settings (edit these to tune the challenge) ---------- */
+const CONFIG = {
+  straightShot: {
+    id: 'straight-shot',
+    rewardCredits: 25,                // SENSTACK ARCADE marketing credits awarded on completion
+    currency: '$',                    // shown in the unlock message
+    targetMiles: 7,                   // consecutive in-game miles without changing lanes
+    revealAtMiles: 1,                 // the small indicator appears once a streak reaches this
+    milestones: [3, 5],               // progress callouts before the finish at targetMiles
+    keepLaneBarrierFreeAfterMiles: .25 // lane-holders stop getting barriers in their lane after this far; null turns it off
+  }
+};
+const ss = CONFIG.straightShot;
+const MILE = 1609;                                            // same constant the Miles HUD uses
+const MILESTONES = ss.milestones.filter(m => m > 0 && m < ss.targetMiles).sort((a,b) => a-b);
+const LANE_EDGES = [(LANES[0]+LANES[1])/2, (LANES[1]+LANES[2])/2]; // the dashed lane lines on the road
+const LANE_HYST = .2;                                         // car centre must pass a lane line by this much to count as a lane change
+const ACH_KEY = 'senstack-redline-achievements-v1';
+let ssTimer = 0, celeTimer = 0, ssText = '', memAch = {};
+
+let drop = .23;
+try { const d = parseFloat(localStorage.getItem('redline-drop-v2')); if (d >= 0 && d <= .34) drop = d; } catch(e){}
 let shots = [], wrecks = [], boom, wave;
 let stickId = null;
 let scene, camera, renderer, clock, car, body, wheels = [], fronts = [];
 let road = [], objects = [], sparks, streaks, geo = {}, mat = {};
 let state = 'START', S;
 
-const freshState = () => ({ score:0, dist:0, speed:28, time:0, nitro:100, boosting:false, spawn:30, tokenIn:20, shake:0, records:0, crews:0, vans:0, cool:0, bonus:0, safe:1 });
+const freshState = () => ({ score:0, dist:0, speed:28, time:0, nitro:100, boosting:false, spawn:30, tokenIn:20, shake:0, records:0, crews:0, vans:0, cool:0, bonus:0, safe:1,
+  straight:{ lane:1, from:0, marks:0, shown:false, done:false } });
 
 /* ---------- Initialization ---------- */
 function init(){
@@ -123,6 +170,7 @@ function init(){
   const sun = new THREE.DirectionalLight(0xF4F1EB, .7); sun.position.set(4,10,6); scene.add(sun);
   for (const [c,x] of [[0xE52B35,-7],[0xD9AD58,7]]){ const l = new THREE.PointLight(c,1.1,30); l.position.set(x,4,0); scene.add(l); }
   createAssets(); createRoad(); createVehicle(); createParticles(); createBlast();
+  setupStreakUi(); refreshTrophy();
   resize(); resetGame(); bindInput(); setupRadio(); setupVideo();
   requestAnimationFrame(animate);
 }
@@ -210,7 +258,8 @@ function addObject(o, lane, type, halfW, halfL){
   o.userData = { type, halfW, halfL }; scene.add(o); objects.push(o);
 }
 function makeTraffic(lane){
-  const g = new THREE.Group(), r = Math.random();
+  // A player who has held one lane long enough gets no barriers in it (vans and cars can still be shot)
+  const g = new THREE.Group(), r = lane === protectedLane() ? .25 + Math.random()*.75 : Math.random();
   if (r < .25){ // barrier
     box(g, mat.gold, 2.2,.55,.5, 0,.65,0);
     for (const x of [-.7,0,.7]) box(g, mat.carbon, .28,.57,.52, x,.65,0);
@@ -249,6 +298,106 @@ function checkCollisions(){
     } else return endGame(u.type);
   }
 }
+
+/* ---------- Achievement storage (localStorage, with an in-memory fallback for this session) ---------- */
+function loadAch(){
+  try { const raw = localStorage.getItem(ACH_KEY); if (raw){ const o = JSON.parse(raw); if (o && typeof o === 'object') return o; } } catch(e){}
+  return memAch;
+}
+function saveAch(a){
+  memAch = a;
+  try { localStorage.setItem(ACH_KEY, JSON.stringify(a)); return true; } catch(e){ return false; }
+}
+function claimedRecord(){ const a = loadAch(); return a.unlocked ? a.unlocked[ss.id] : null; }
+function claimCode(){
+  let s;
+  try { s = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b % 36).toString(36)).join(''); }
+  catch(e){ s = (Math.random().toString(36) + '000000').slice(2,8); }
+  return 'SS-' + s.toUpperCase();
+}
+function refreshTrophy(){
+  const r = claimedRecord(), t = $('trophy');
+  t.hidden = !r;
+  if (r) t.textContent = `The Straight Shot unlocked. ${r.currency || ss.currency}${r.credits} in marketing credits earned. Code ${r.code}.`;
+}
+
+/* ---------- THE STRAIGHT SHOT: 7 consecutive in-game miles without changing lanes ---------- */
+// The car slides freely, so its lane comes from car.position.x and the same lane lines the road draws
+function laneAt(x, cur){
+  let l = cur;
+  for (let i=0;i<2;i++){ // two passes so a very fast swipe can cross two lines in one frame
+    if (l < 2 && x > LANE_EDGES[l] + LANE_HYST) l++;
+    else if (l > 0 && x < LANE_EDGES[l-1] - LANE_HYST) l--;
+  }
+  return l;
+}
+function protectedLane(){
+  const a = ss.keepLaneBarrierFreeAfterMiles, q = S.straight;
+  return (a != null && !q.done && (S.dist - q.from) >= a*MILE) ? q.lane : -1;
+}
+function setupStreakUi(){
+  $('streakBar').insertAdjacentHTML('beforeend', MILESTONES.map(m => `<s style="left:${m/ss.targetMiles*100}%"></s>`).join(''));
+  $('streakMi').textContent = ssText = `0.0 / ${ss.targetMiles} mi`;
+}
+function hideStreak(){
+  clearTimeout(ssTimer);
+  const el = $('streak'); el.hidden = true; el.className = ''; $('streakLbl').textContent = 'Straight Shot';
+}
+function drawStreak(miles){
+  const el = $('streak'), t = `${miles.toFixed(1)} / ${ss.targetMiles} mi`;
+  el.hidden = false;
+  if (t !== ssText){ ssText = t; $('streakMi').textContent = t; }
+  el.style.setProperty('--p', Math.min(1, miles/ss.targetMiles));
+}
+function flashStreak(text, cls, ms){
+  const el = $('streak'); clearTimeout(ssTimer);
+  $('streakLbl').textContent = text; el.hidden = false; el.className = ''; void el.offsetWidth; el.className = cls;
+  ssTimer = setTimeout(() => {
+    el.className = ''; $('streakLbl').textContent = 'Straight Shot';
+    if (!S.straight.shown) el.hidden = true;
+  }, ms);
+}
+function trackStraightShot(){
+  const q = S.straight; if (q.done) return;
+  const lane = laneAt(car.position.x, q.lane);
+  if (lane !== q.lane){ // any lane change wipes the streak
+    const wasShown = q.shown;
+    q.lane = lane; q.from = S.dist; q.marks = 0; q.shown = false;
+    if (wasShown){ drawStreak(0); flashStreak('Streak reset', 'lost', 1300); }
+    return;
+  }
+  const miles = (S.dist - q.from) / MILE;          // real in-game distance since the last lane change
+  if (miles >= ss.targetMiles) return unlockStraightShot(q);
+  if (!q.shown && miles >= ss.revealAtMiles) q.shown = true;
+  while (q.marks < MILESTONES.length && miles >= MILESTONES[q.marks]) flashStreak(`${MILESTONES[q.marks++]} miles`, 'hit', 2200);
+  if (q.shown) drawStreak(miles);
+}
+function unlockStraightShot(q){
+  q.done = true; hideStreak();
+  const ach = loadAch(); ach.unlocked = ach.unlocked || {};
+  if (ach.unlocked[ss.id]) return refreshTrophy(); // already claimed (for example in another tab): no second reward
+  const rec = { credits:ss.rewardCredits, currency:ss.currency, miles:ss.targetMiles, at:new Date().toISOString(), code:claimCode() };
+  ach.v = 1; ach.unlocked[ss.id] = rec; ach.credits = (ach.credits || 0) + rec.credits;
+  const saved = saveAch(ach);
+  celebrate(rec, saved); refreshTrophy();
+  // Lets the host site hook real redemption: addEventListener('redline:achievement', e => ...)
+  try { dispatchEvent(new CustomEvent('redline:achievement', { detail:Object.assign({ id:ss.id, saved }, rec) })); } catch(e){}
+}
+function celebrate(rec, saved){
+  $('ssMsg').textContent = `STRAIGHT SHOT COMPLETE! YOU JUST EARNED ${rec.currency}${rec.credits} IN MARKETING CREDITS.`;
+  $('ssSub').textContent = 'Achievement unlocked: The Straight Shot';
+  $('ssCode').textContent = saved ? `Claim code ${rec.code}` : `Claim code ${rec.code}. This browser blocked saving, so take a screenshot.`;
+  const colors = ['#E52B35','#D9AD58','#F4F1EB','#941C29'];
+  $('confetti').innerHTML = Array.from({ length:56 }, (_, i) =>
+    `<i style="left:${Math.random()*100}%;background:${colors[i%4]};--dx:${(Math.random()-.5)*160}px;--t:${2.2+Math.random()*2}s;--w:${Math.random()*.9}s;--r:${(Math.random()-.5)*1080}deg"></i>`).join('');
+  const c = $('cele'); c.hidden = false;
+  // Replay the card animation if it was already on screen
+  const card = c.querySelector('.ss-card'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  clearTimeout(celeTimer); celeTimer = setTimeout(hideCelebration, 6200);
+  burst(car.position, 0xD9AD58); S.shake = .2;
+  setTimeout(() => { if (state === 'PLAYING') burst(car.position, 0xE52B35); }, 250);
+}
+function hideCelebration(){ clearTimeout(celeTimer); $('cele').hidden = true; $('confetti').innerHTML = ''; }
 
 /* ---------- Particle effects (fixed pools, reused) ---------- */
 function createParticles(){
@@ -356,7 +505,7 @@ function bindInput(){
   }
   bindJoystick();
   $('drop').value = drop;
-  $('drop').oninput = e => { drop = +e.target.value; applyView(); try { localStorage.setItem('redline-drop', drop); } catch(err){} };
+  $('drop').oninput = e => { drop = +e.target.value; applyView(); try { localStorage.setItem('redline-drop-v2', drop); } catch(err){} };
   document.addEventListener('touchmove', e => { if (state === 'PLAYING' && e.target.id !== 'vol') e.preventDefault(); }, { passive:false });
   document.addEventListener('contextmenu', e => e.preventDefault());
   $('startBtn').onclick = $('restartBtn').onclick = $('quitBtn').onclick = startGame;
@@ -456,6 +605,8 @@ function resetGame(){
   objects.concat(shots, wrecks.map(w => w.o)).forEach(o => scene.remove(o)); objects = []; shots = []; wrecks = [];
   boom.visible = wave.visible = false; $('pop').classList.remove('go-pop');
   S = freshState();
+  S.straight.done = !!claimedRecord(); // already earned: the challenge stays closed, so no duplicate claims
+  hideStreak(); hideCelebration(); refreshTrophy();
   car.position.set(0,0,0); car.rotation.set(0,0,0); body.rotation.set(0,0,0);
   fronts.forEach(f => f.rotation.y = 0);
   sparks.userData.life = 0; sparks.visible = false; streaks.position.z = 0;
@@ -468,7 +619,7 @@ function togglePause(){
   else if (state === 'PAUSED') setState('PLAYING');
 }
 function endGame(type){
-  setState('GAME OVER'); S.shake = .6; burst(car.position, 0xE52B35);
+  setState('GAME OVER'); S.shake = .6; burst(car.position, 0xE52B35); hideStreak();
   $('result').textContent = (type === 'thief' ? 'A thief van got you. ' : 'You crashed. ') +
     `Score ${Math.floor(S.score)}. ${S.records} records recovered, ${S.crews} thief crews shut down, ${S.vans} thief vans blown up.`;
 }
@@ -511,6 +662,7 @@ function update(dt){
   if (S.spawn <= 0){ spawnTraffic(); S.spawn = Math.max(27, S.speed*.8) + Math.random()*14; S.tokenIn = 12; }
   if (S.tokenIn > 0 && (S.tokenIn -= move) <= 0) spawnToken();
   checkCollisions();
+  if (state === 'PLAYING') trackStraightShot(); // after collisions, so a crash on the finishing frame pays nothing
   return move;
 }
 function updateCamera(dt){
