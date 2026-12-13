@@ -93,24 +93,34 @@ canvas{display:block;width:100%;height:100%}
 #knob{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8cb8,#ff3e83 45%,#6d1838);box-shadow:0 6px 12px #000a;pointer-events:none}
 #skip{position:absolute;right:10px;bottom:10px;z-index:4;min-height:36px;padding:0 16px}
 @media(max-height:650px){#stick{width:112px;height:112px}#knob{left:26px;top:26px}}
+#dpad{display:none;grid-template:repeat(3,44px)/repeat(3,44px);justify-self:center}#dpad .btn{min-height:0;padding:0;border-radius:6px}
+#dpad [data-act=jump]{grid-area:1/2}#dpad [data-act=left]{grid-area:2/1}#dpad [data-act=right]{grid-area:2/3}#dpad [data-act=block]{grid-area:3/2}
+#controls:not(.current) #stick{display:none}#controls:not(.current) #dpad{display:grid}
+#controls.retro .actions .btn{border-radius:40px}#controls.retro [data-act=punch]{background:#b3202f}#controls.retro [data-act=kick]{background:#1f5fb8}#controls.retro [data-act=special]{background:#9a7500;color:#fff}
+#controls.playstation .actions{grid-template-areas:"dodge tri reme" "sq . ci" ". cr ."}
+#controls.playstation .actions .btn{min-height:44px;border-radius:30px;font-size:11px}
+.playstation [data-act=special]{grid-area:tri;color:#4fe0b0!important}.playstation [data-act=punch]{grid-area:sq;color:#ff9ad5}.playstation .actions [data-act=block]{grid-area:ci;color:#ff6b6b}.playstation [data-act=kick]{grid-area:cr;color:#8fb4ff}.playstation [data-act=dodge]{grid-area:dodge}.playstation [data-act=rematch]{grid-area:reme}
+#padList .btn{text-align:left;padding:10px;line-height:1.6}#padList b{display:block;font-size:14px}#padList .btn.sel,.pick .btn.sel{border-color:var(--gold)}.pick .btn:disabled,#closeChar:disabled{opacity:.35}
 </style>
 </head>
 <body>
 <div id="app">
-<header><div><h1>STREET <span>KINGS</span></h1><div id="sub">CITY FIGHTS • ROUND ONE</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="radioBtn" type="button" aria-label="Radio" title="Radio"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2l1.4-1.4zm2.8-2.8a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8l1.4-1.4z"/></svg></button><button class="btn" id="menuBtn" style="min-height:36px;padding:0 12px">FIGHTERS</button></div></header>
+<header><div><h1>STREET <span>KINGS</span></h1><div id="sub">CITY FIGHTS • ROUND ONE</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="radioBtn" type="button" aria-label="Radio" title="Radio"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2l1.4-1.4zm2.8-2.8a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8l1.4-1.4z"/></svg></button><button class="btn" id="padBtn" type="button" style="min-height:36px;padding:0 10px">PADS</button><button class="btn" id="menuBtn" style="min-height:36px;padding:0 12px">FIGHTERS</button></div></header>
 <section id="hud">
 <div><div class="name" id="pName">YOU · DIA</div><div class="bar"><div class="fill" id="pHealth"></div></div><div class="meter"><span id="pMeter"></span></div></div>
 <div id="timer">60</div>
 <div class="right"><div class="name" id="eName">RIVAL · REX</div><div class="bar"><div class="fill" id="eHealth"></div></div><div class="meter"><span id="eMeter"></span></div></div>
 </section>
 <main id="stage"><canvas id="game"></canvas><div id="banner"></div><button class="btn hidden" id="skip" type="button">SKIP INTRO</button></main>
-<div class="under"><span id="status">READY TO FIGHT</span><span>WINS: <b id="wins">0</b></span></div>
+<div class="under"><span id="status">READY TO FIGHT</span><span id="tour"></span><span>WINS: <b id="wins">0</b></span></div>
 <section id="controls">
 <div id="stick" role="application" aria-label="Joystick: left and right move, up jumps, down blocks"><i>▲</i><i>▼</i><i>◀</i><i>▶</i><div id="knob"></div></div>
+<div id="dpad"><button class="btn" data-act="jump" aria-label="Jump">▲</button><button class="btn" data-act="left" aria-label="Left">◀</button><button class="btn" data-act="right" aria-label="Right">▶</button><button class="btn" data-act="block" aria-label="Block">▼</button></div>
 <div class="actions"><button class="btn attack" data-act="punch">PUNCH</button><button class="btn attack" data-act="kick">KICK</button><button class="btn special" data-act="special">SPECIAL</button><button class="btn" data-act="dodge">DODGE</button><button class="btn" data-act="block">GUARD</button><button class="btn" data-act="rematch">REMATCH</button></div>
 </section>
+<div id="padOverlay" class="overlay hidden"><div class="dialog"><h2>CONTROLS</h2><div id="padList"></div><p>Keyboard (all layouts): A/D or ←/→ move, W/↑ jump, S/↓/L guard, J punch, K kick, I/Space special, Shift dodge.</p><button class="btn attack" id="padClose">DONE</button></div></div>
 <div id="overlay" class="overlay"><div class="dialog"><h2>STREET <span style="color:var(--pink)">KINGS</span></h2><p>A mobile arcade fight. Beat the rival before the clock runs out. Pick your fighter, then step into the street.</p><button class="btn attack" id="startBtn">START FIGHT</button><button class="btn" id="customBtn">CHOOSE FIGHTERS</button><button class="btn" id="rosterBtn">MEET THE FIGHTERS</button><div id="imageStatus">Loading fighters…</div><p style="font-size:11px;color:#a59db4;margin-bottom:0">Controller: stick/D-pad move · D-pad up jump · X punch · A kick · Y or RT special · B/LB/LT block · RB dodge · Start fight · Select fighters</p></div></div>
-<div id="charOverlay" class="overlay hidden"><div class="dialog"><h2>CHOOSE FIGHTERS</h2><h3>YOU</h3><div class="pick" id="pickYou"></div><h3>RIVAL</h3><div class="pick four" id="pickRival"></div><p id="charMsg">Tap a fighter. The new match starts when you press the button below.</p><button class="btn attack" id="closeChar">FIGHT!</button></div></div>
+<div id="charOverlay" class="overlay hidden"><div class="dialog"><h2>CHOOSE FIGHTERS</h2><p id="prog"></p><h3>YOU</h3><div class="pick" id="pickYou"></div><h3>RIVAL</h3><div class="pick four" id="pickRival"></div><p id="charMsg">Tap a fighter. The new match starts when you press the button below.</p><button class="btn attack" id="closeChar">FIGHT!</button><button class="btn" id="newT">NEW TOURNAMENT</button></div></div>
 </div>
 <script>
 (()=>{'use strict';
@@ -133,7 +143,9 @@ const CHARS={
 const KEYS=Object.keys(CHARS);
 const FPS={idle:7,walk:12,block:6,win:4};
 let loadedCount=0;
-for(const k of KEYS){const c=CHARS[k];c.ok=false;c.image=new Image();c.image.onload=()=>{c.ok=c.image.naturalWidth>=CW*6;loadedCount++;statusText();buildPicker()};c.image.onerror=()=>{loadedCount++;statusText()};c.image.src=c.file}
+for(const k of KEYS){const c=CHARS[k];c.ok=false;c.image=new Image();c.image.onload=()=>{c.ok=c.image.naturalWidth>=CW*6;prep(c);loadedCount++;statusText();buildPicker()};c.image.onerror=()=>{loadedCount++;statusText()};c.image.src=c.file}
+function prep(c){c.list={};c.sheet=c.image;if(!c.ok)return;try{const v=document.createElement('canvas');v.width=CW*6;v.height=CH*9;const x=v.getContext('2d',{willReadFrequently:true});if(c.bright&&'filter'in x)x.filter='brightness('+c.bright+')';x.drawImage(c.image,0,0);
+ ORDER.forEach((a,row)=>{const n=[];for(let i=0;i<c.frames[a];i++){const d=x.getImageData(i*CW,row*CH,CW,CH).data;let m=0;for(let j=3;j<d.length;j+=64)if(d[j]>40)m++;n.push(m)}const max=Math.max(...n),ok=n.map((m,i)=>m>max*.15?i:-1).filter(i=>i>=0);if(ok.length)c.list[a]=ok});c.sheet=v}catch(_){}}
 function statusText(){const ok=KEYS.filter(k=>CHARS[k].ok).length;$('imageStatus').textContent=loadedCount<KEYS.length?'Loading fighters…':ok===KEYS.length?'All '+KEYS.length+' fighters loaded.':'Missing sheets: '+KEYS.filter(k=>!CHARS[k].ok).map(k=>CHARS[k].file).join(', ')+' — placeholder fighters used.'}
 
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
@@ -160,11 +172,20 @@ function drawIntro(now){
  const move=SIG[k],frames=c.frames[move]||1,fi=t<.25?0:Math.floor((t-.25)/.75*frames*2)%frames;
  const s=Math.min(H*.8/(CH-6),W/190)*(calm?1:.92+t*.16),lift=move==='jump'&&t>.25?Math.abs(Math.sin((t-.25)/.75*Math.PI*2))*H*.14:0;
  ctx.save();ctx.translate(W/2-side*(1-ease)*W,H*.86-lift);ctx.scale(side,1);
- if(c.ok){if(c.bright&&'filter'in ctx)ctx.filter='brightness('+c.bright+')';drawSprite(c,move,fi,s);ctx.filter='none'}else{ctx.fillStyle=c.color;ctx.fillRect(-20*s,-120*s,40*s,120*s)}
+ if(c.ok){const l=c.list&&c.list[move];drawSprite(c,move,l?l[fi%l.length]:fi,s)}else{ctx.fillStyle=c.color;ctx.fillRect(-20*s,-120*s,40*s,120*s)}
  ctx.restore();
  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H*.09);ctx.fillRect(0,H*.91,W,H*.09);
  if(t>.2){const z=calm?1:1+Math.max(0,.35-t)*5;ctx.save();ctx.translate(W/2,H*.21);ctx.scale(z,z);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='italic 900 '+Math.min(W*.17,H*.17)+'px Impact,"Arial Black",sans-serif';ctx.lineWidth=7;ctx.strokeStyle='#000';ctx.strokeText(k,0,0);ctx.fillStyle='#fff';ctx.fillText(k,0,0);ctx.restore()}
  const flash=calm?0:Math.max(0,1-t/.08);if(flash){ctx.globalAlpha=flash*.8;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
+function drawLamp(now){const x=W*.5,y=H*.2,t=litAt?(now-litAt)/1000:0,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,broke=t>1.3;
+ let on=broke?0:1;if(!calm&&t>.4&&!broke)on=Math.sin(t*47)>-.2?1:.2;
+ if(on){const g=ctx.createRadialGradient(x,y,0,x,H*.6,H*.7);g.addColorStop(0,'rgba(255,214,140,'+.35*on+')');g.addColorStop(1,'rgba(255,214,140,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(broke){ctx.fillStyle='rgba(5,4,16,'+Math.min(.42,(t-1.3)*1.4)+')';ctx.fillRect(0,0,W,H)}
+ ctx.strokeStyle='#4a4058';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-30,H*.65);ctx.lineTo(x-30,y-10);ctx.lineTo(x,y-10);ctx.stroke();
+ ctx.fillStyle=on>.5?'#ffe2a0':'#3a3344';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();
+ if(!broke)return;const since=(t-1.3)%2.3;if(since<.45){ctx.fillStyle='#ffd27a';for(let i=0;i<9;i++){ctx.fillRect(x+Math.cos(i*2.1)*since*90,y+Math.abs(Math.sin(i*1.7))*since*60+since*since*260,3,3)}}
+ ctx.fillStyle='rgba(88,232,239,'+(.07+(since<.12?.1:0))+')';ctx.fillRect(0,H*.65,W,H*.35);
+ if(!calm&&t<1.45){ctx.fillStyle='rgba(255,245,220,.45)';ctx.fillRect(0,0,W,H)}}
 function drawSparks(now){for(let n=sparks.length-1;n>=0;n--){const q=sparks[n],a=(now-q.t)/220;if(a>=1){sparks.splice(n,1);continue}const x=q.x*W,y=H*.55,R=(q.big?70:45)*(.3+a);ctx.strokeStyle=q.big?'#ffc857':'#fff';ctx.lineWidth=5*(1-a);ctx.beginPath();for(let k=0;k<8;k++){const r=k*.785+.3;ctx.moveTo(x+Math.cos(r)*R*.4,y+Math.sin(r)*R*.4);ctx.lineTo(x+Math.cos(r)*R,y+Math.sin(r)*R)}ctx.stroke()}}
 let running=false,ended=false,remaining=60,wins=0,last=0,shake=0;const keys={};
 const mk=(x,face,color,skin,pants)=>({x,y:0,hp:100,meter:0,face,act:'idle',actT:0,actDur:1,cool:0,block:false,dodge:0,jump:0,flash:0,char:null,won:false,ko:false,name:'',color,skin,pants});
@@ -175,16 +196,24 @@ assign(p,'DIA');assign(e,'REX');
 let aiClock=0;const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function announce(big,small='',stay=1000){const el=$('banner');el.replaceChildren();const main=document.createElement('span');main.textContent=big;el.appendChild(main);if(small){const sub=document.createElement('small');sub.textContent=small;main.appendChild(sub)}el.classList.add('show');clearTimeout(announce.t);if(stay)announce.t=setTimeout(()=>el.classList.remove('show'),stay)}
 function updateHud(){$('pHealth').style.width=p.hp+'%';$('eHealth').style.width=e.hp+'%';$('pMeter').style.width=p.meter+'%';$('eMeter').style.width=e.meter+'%';$('timer').textContent=Math.ceil(remaining);$('wins').textContent=wins;$('pName').textContent='YOU · '+p.name;$('eName').textContent='RIVAL · '+e.name}
+const T={you:'DIA',beaten:[]};let nextT=0,litAt=0;
+const left=()=>KEYS.filter(k=>k!==T.you&&!T.beaten.includes(k));
+function tourText(){$('tour').textContent='BEATEN '+T.beaten.length+'/'+(KEYS.length-1)+' · LEFT '+left().length;$('prog').textContent=T.beaten.length?'Beaten: '+T.beaten.join(', ')+'. Remaining: '+left().join(', ')+'.':'Beat all '+(KEYS.length-1)+' rivals to take the title.'}
+function newTour(){clearTimeout(nextT);T.beaten=[];T.you=sel.you;sel.rival=null;openPicker()}
+function champion(){openPicker();announce('CHAMPION',T.you+' RULES THE STREET',0);$('charOverlay').classList.add('hidden');$('overlay').classList.remove('hidden');$('startBtn').textContent='NEW TOURNAMENT'}
 function applySelection(){
+ if(sel.you!==T.you){T.you=sel.you;T.beaten=[]}
  assign(p,sel.you);
  let r=sel.rival;
- if(r==='RANDOM'){const pool=KEYS.filter(k=>k!==sel.you);r=pool[Math.floor(Math.random()*pool.length)]}
+ if(r==='RANDOM'){const pool=left();r=pool[Math.floor(Math.random()*pool.length)]}
  assign(e,r);
  p.color=CHARS[p.char].color;e.color=CHARS[e.char].color}
-function start(){if(intro){endIntro();return}applySelection();ready();playIntro([p.char,e.char],fight)}
-function ready(){for(const f of [p,e]){f.hp=100;f.meter=0;f.act='idle';f.actT=0;f.cool=0;f.dodge=0;f.jump=0;f.block=false;f.won=false;f.ko=false;f.flash=0}p.x=START;e.x=1-START;remaining=60;ended=false;running=false;freeze=0;sparks.length=0;$('overlay').classList.add('hidden');$('charOverlay').classList.add('hidden');updateHud()}
-function fight(){running=true;$('status').textContent='FIGHT!';announce('FIGHT!',p.name+' VS '+e.name,900);boom(90)}
-function endRound(winner){if(ended)return;ended=true;running=false;if(winner==='YOU'){wins++;p.won=true;e.ko=e.hp<=0;announce('YOU WIN!',p.name+' TAKES THE STREET',0)}else if(winner==='RIVAL'){e.won=true;p.ko=p.hp<=0;rumble(1,400);announce('KNOCKED OUT',e.name+' TAKES THIS ROUND',0)}else announce('TIME UP','ROUND DRAW',0);$('status').textContent='ROUND OVER';updateHud()}
+function start(){if(intro){endIntro();return}clearTimeout(nextT);$('startBtn').textContent='START FIGHT';
+if(sel.you!==T.you){T.you=sel.you;T.beaten=[]}if(!left().length)T.beaten=[];
+if(!sel.rival||(sel.rival!=='RANDOM'&&!left().includes(sel.rival))){openPicker();return}applySelection();ready();playIntro([p.char,e.char],fight)}
+function ready(){litAt=0;for(const f of [p,e]){f.hp=100;f.meter=0;f.act='idle';f.actT=0;f.cool=0;f.dodge=0;f.jump=0;f.block=false;f.won=false;f.ko=false;f.flash=0}p.x=START;e.x=1-START;remaining=60;ended=false;running=false;freeze=0;sparks.length=0;$('overlay').classList.add('hidden');$('charOverlay').classList.add('hidden');updateHud()}
+function fight(){running=true;$('status').textContent='FIGHT!';announce('FIGHT!',p.name+' VS '+e.name,900);boom(90);litAt=performance.now()}
+function endRound(winner){if(ended)return;ended=true;running=false;if(winner==='YOU'){wins++;p.won=true;e.ko=e.hp<=0;T.beaten.push(e.char);sel.rival=null;tourText();announce('YOU WIN!',Math.ceil(p.hp)+' HP LEFT · '+T.beaten.length+' OF '+(KEYS.length-1)+' BEATEN',0);boom(110);nextT=setTimeout(left().length?openPicker:champion,2800)}else if(winner==='RIVAL'){e.won=true;p.ko=p.hp<=0;rumble(1,400);announce('KNOCKED OUT',e.name+' TAKES THIS ROUND',0)}else announce('TIME UP','ROUND DRAW',0);$('status').textContent='ROUND OVER';updateHud()}
 function strike(who,type){if(!running||ended||who.cool>0||who.act==='hit')return;if(type==='special'&&who.meter<100){if(who===p)$('status').textContent='SPECIAL NEEDS FULL METER';return}if(type==='special')who.meter=0;who.act=type;who.actT=type==='kick'?.52:type==='special'?.72:.38;who.actDur=who.actT;who.cool=type==='special'?.95:type==='kick'?.62:.42;who.block=false;$('status').textContent=who===p?type.toUpperCase()+'!':'RIVAL '+type.toUpperCase()}
 function hit(att,def,type){const dist=Math.abs(att.x-def.x),reach=(type==='kick'?.205:type==='special'?.24:.16)*reachNow();if(dist>reach||Math.abs(att.jump-def.jump)>.23||def.dodge>0)return false;if(def.block){def.hp-=type==='special'?3:1;att.meter=clamp(att.meter+8,0,100);if(def===p)rumble(.25,60);return true}const damage=type==='special'?27:type==='kick'?14:9;def.hp=clamp(def.hp-damage,0,100);def.flash=.18;def.act='hit';def.actT=.22;def.actDur=.22;att.meter=clamp(att.meter+(type==='special'?5:type==='kick'?18:12),0,100);shake=type==='special'?14:7;freeze=type==='special'?.14:.06;sparks.push({x:def.x,t:performance.now(),big:type!=='punch'});if(def===p)rumble(type==='special'?1:.6,type==='special'?260:140);return true}
 function update(dt){if(!running||ended)return;if(freeze>0){freeze-=dt;return}remaining-=dt;if(remaining<=0){remaining=0;endRound(p.hp===e.hp?'DRAW':p.hp>e.hp?'YOU':'RIVAL');return}
@@ -207,7 +236,7 @@ function frameFor(f,anim,frames,now){
  if(anim==='hit'||anim==='punch'||anim==='kick'||anim==='special'){const prog=clamp(1-f.actT/(f.actDur||1),0,.999);return Math.floor(prog*frames)}
  if(anim==='jump'){const prog=clamp(1-f.jump/.65,0,.999);return Math.floor(prog*frames)}
  return Math.floor(now/1000*(FPS[anim]||8))%frames}
-function drawSprite(c,anim,frame,s){const row=ORDER.indexOf(anim);ctx.drawImage(c.image,frame*CW,row*CH,CW,CH,-AX*s,-(CH-6)*s,CW*s,CH*s)}
+function drawSprite(c,anim,frame,s){const row=ORDER.indexOf(anim);ctx.drawImage(c.sheet||c.image,frame*CW,row*CH,CW,CH,-AX*s,-(CH-6)*s,CW*s,CH*s)}
 /* Fighter scale: fills FILL of the stage height, capped by stage width so they never swamp narrow phones */
 function fighterScale(){return Math.min(H*FILL/((CH-6)*SPR_SCALE),W/230)}
 function reachNow(){return Math.max(1.3,fighterScale()/W*448)}
@@ -217,10 +246,10 @@ if(f.dodge>0){ctx.globalAlpha=.55;ctx.translate(-f.face*13*scale,4)}
 const bob=(f.act==='idle'&&!f.char)?Math.sin(now/220)*2:f.act==='walk'?Math.sin(now/65)*2:0;ctx.translate(0,bob);ctx.scale(scale,scale);
 ctx.globalAlpha*=.65;ctx.fillStyle='#05040a';ctx.beginPath();ctx.ellipse(0,2,31*1.3,7*1.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=f.flash>0?.65:1;
 const c=f.char&&CHARS[f.char];
-if(c&&c.ok){const anim=selectedAnimation(f);let frames=c.frames[anim]||1;
+if(c&&c.ok){const anim=selectedAnimation(f);const list=c.list&&c.list[anim];let frames=list?list.length:c.frames[anim]||1;
  /* a normal hit uses the flinch frames only; the last hit frame is the knocked-out pose */
  if(anim==='hit'&&!f.ko&&frames>2)frames--;
- const fi=Math.min(frames-1,frameFor(f,anim,frames,now));if(c.bright&&'filter'in ctx)ctx.filter='brightness('+c.bright+')';drawSprite(c,anim,fi,SPR_SCALE);ctx.filter='none';ctx.restore();return}
+ const fi=Math.min(frames-1,frameFor(f,anim,frames,now));drawSprite(c,anim,list?list[fi]:fi,SPR_SCALE);ctx.restore();return}
 // Placeholder artwork (used only if a sprite sheet is missing)
 const punch=['punch','special'].includes(f.act),kick=f.act==='kick',block=f.block||f.act==='block',hurt=f.act==='hit',lean=punch?7:kick?4:hurt?-7:0;
 ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=f.pants;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-7,-39);ctx.lineTo(kick?19:-13,-14);ctx.lineTo(kick?31:-17,-5);ctx.stroke();ctx.beginPath();ctx.moveTo(7,-39);ctx.lineTo(kick?-13:13,-14);ctx.lineTo(kick?-24:17,-5);ctx.stroke();
@@ -236,7 +265,7 @@ ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(
 ctx.fillStyle='#ffb5cc';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(W*.78,H*.18,Math.min(W,H)*.055,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
 for(let i=0;i<15;i++){const bw=W/14+8,bx=i*W/13-W*.02,bh=H*(.16+((i*37)%9)/40);ctx.fillStyle=i%2?'#211c34':'#28203a';ctx.fillRect(bx,H*.55-bh,bw,bh);for(let yy=H*.55-bh+9;yy<H*.55-8;yy+=12)for(let xx=bx+6;xx<bx+bw-4;xx+=10){ctx.fillStyle=(Math.floor(xx+yy+i)%4===0)?'#ffbd66':'#6a4b72';ctx.globalAlpha=.55;ctx.fillRect(xx,yy,4,5);ctx.globalAlpha=1}}
 ctx.fillStyle='#191620';ctx.fillRect(0,H*.65,W,H*.35);ctx.strokeStyle='#7d496e';ctx.globalAlpha=.55;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H*.86);ctx.lineTo(W,H*.86);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#63556b';ctx.setLineDash([22,18]);ctx.beginPath();ctx.moveTo(0,H*.975);ctx.lineTo(W,H*.975);ctx.stroke();ctx.setLineDash([]);
-ctx.save();if(intro){ctx.restore();drawIntro(performance.now());requestAnimationFrame(draw);return}if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-.8)}const now=performance.now();drawFighter(p,now);drawFighter(e,now);drawSparks(now);ctx.restore();requestAnimationFrame(draw)}
+drawLamp(performance.now());ctx.save();if(intro){ctx.restore();drawIntro(performance.now());requestAnimationFrame(draw);return}if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake=Math.max(0,shake-.8)}const now=performance.now();drawFighter(p,now);drawFighter(e,now);drawSparks(now);ctx.restore();requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 function frame(t){if(!last)last=t;const dt=Math.min((t-last)/1000,.04);last=t;gpPoll();update(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 function act(a){
@@ -269,6 +298,7 @@ function gpPoll(){
  const ax=g.axes[0]||0,ay=g.axes[1]||0;
  GP.l=ax<-.3||b(14);GP.r=ax>.3||b(15);GP.blk=b(1)||b(4)||b(6);
  const overlayOpen=!$('overlay').classList.contains('hidden'),pickerOpen=!$('charOverlay').classList.contains('hidden');
+ if(pickerOpen&&(press(14)||press(15))){const o=left(),n=o.indexOf(sel.rival)+(press(15)?1:-1);sel.rival=o[(n+o.length)%o.length];buildPicker()}
  if(overlayOpen||pickerOpen){if(press(0)||press(9))start();else if(press(8)&&overlayOpen)openPicker()}
  else{
   if(press(9)&&ended)start();
@@ -287,14 +317,15 @@ function thumb(key){const cv=document.createElement('canvas');cv.width=128;cv.he
 function buildPicker(){
  for(const [id,who,extra] of [['pickYou','you',false],['pickRival','rival',true]]){
   const box=$(id);box.replaceChildren();
-  const list=extra?[...KEYS,'RANDOM']:KEYS;
+  const list=extra?[...KEYS.filter(k=>k!==sel.you),'RANDOM']:KEYS;
   for(const k of list){
    const b=document.createElement('button');b.className='btn'+(sel[who]===k?' sel':'')+(k==='RANDOM'?' rnd':'');b.type='button';
    if(k==='RANDOM'){b.textContent='?'}else{b.appendChild(thumb(k));const t=document.createElement('span');t.textContent=k;b.appendChild(t)}
-   b.addEventListener('click',()=>{sel[who]=k;buildPicker()});box.appendChild(b)}}
+   b.disabled=extra&&T.beaten.includes(k)&&sel.you===T.you;if(!extra)b.disabled=T.beaten.length>0&&k!==T.you;b.addEventListener('click',()=>{sel[who]=k;if(who==='you'&&sel.rival===k)sel.rival=null;buildPicker()});box.appendChild(b)}}
+ $('closeChar').disabled=!sel.rival;tourText();
 }
 buildPicker();
-function openPicker(){cancelIntro();buildPicker();$('charOverlay').classList.remove('hidden')}
+function openPicker(){clearTimeout(nextT);running=false;$('banner').classList.remove('show');$('overlay').classList.add('hidden');cancelIntro();buildPicker();$('charOverlay').classList.remove('hidden')}
 $('startBtn').onclick=start;$('customBtn').onclick=openPicker;$('menuBtn').onclick=()=>{running=false;openPicker()};$('closeChar').onclick=start;
 updateHud();
 
@@ -309,6 +340,19 @@ stick.addEventListener('pointermove',ev=>{if(ev.pointerId===joyId)joyMove(ev)});
 for(const n of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(n,joyEnd);
 $('skip').onclick=endIntro;
 $('rosterBtn').onclick=()=>{ready();playIntro(KEYS,()=>$('overlay').classList.remove('hidden'))};
+
+/* ---------- Controller layouts ---------- */
+const PADS={current:['CURRENT','◉ stick + 6 buttons',{punch:'PUNCH',kick:'KICK',special:'SPECIAL',dodge:'DODGE',block:'GUARD'}],
+retro:['RETRO','✚ d-pad + arcade buttons Ⓐ Ⓑ Ⓒ',{punch:'A PUNCH',kick:'B KICK',special:'C SPECIAL',dodge:'X DODGE',block:'Y GUARD'}],
+playstation:['PLAYSTATION','✚ d-pad + △ □ ○ ✕',{punch:'□ PUNCH',kick:'✕ KICK',special:'△ SPECIAL',dodge:'R1 DODGE',block:'○ GUARD'}]};
+let pad='current',resume=false;try{const v=localStorage.getItem('skPad');if(PADS[v])pad=v}catch(_){}
+function setPad(k){pad=k;$('controls').className=k;for(const [a,t] of Object.entries(PADS[k][2]))document.querySelector('.actions [data-act='+a+']').textContent=t;try{localStorage.setItem('skPad',k)}catch(_){}
+ const box=$('padList');box.replaceChildren();for(const [id,[n,art,m]] of Object.entries(PADS)){const b=document.createElement('button');b.type='button';b.className='btn'+(id===pad?' sel':'');b.innerHTML='<b>'+n+'</b>'+art+'<br>'+Object.values(m).join(' · ');b.onclick=()=>setPad(id);box.appendChild(b)}}
+setPad(pad);
+$('padBtn').onclick=()=>{resume=resume||running;running=false;$('padOverlay').classList.remove('hidden')};
+$('padClose').onclick=()=>{$('padOverlay').classList.add('hidden');if(resume&&!ended&&!intro)running=true;resume=false};
+window.addEventListener('keydown',ev=>{if(ev.key==='Shift')act('dodge')});
+$('newT').onclick=newTour;tourText();
 
 /* ---------- Radio ---------- */
 const RADIO_URL='https://listen.streamaudio.co/proxy/mackinthedark/stream';
