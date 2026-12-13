@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#111018">
 
-<title>STREET HEAT | 2D Arcade Fighting Game</title>
+<title>STREET HEAT | Free 2D Arcade Fighting Game</title>
 
 <meta name="description" content="Enter STREET HEAT, a gritty 2D arcade fighting game featuring animated character sprites, punches, kicks, blocks, special moves, and rival AI. Choose your fighter and battle for street supremacy on mobile, desktop or with a game controller.">
 <meta name="keywords" content="STREET HEAT game, Street Heat fighting game, 2D fighting game, free arcade fighting game, browser fighting game, animated sprite fighting, street battle game, rival AI, mobile fighting games, SENSTACK Games">
 <meta name="author" content="Saneca Mack">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="image" content="streetkings.jpg">
+<meta name="image" content="streetkings.PNG">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="STREET HEAT | Fight. Survive. Dominate.">
 <meta property="og:description" content="Choose your fighter and enter the arena. Master punches, kicks, blocks, special moves, and rival AI in STREET HEAT, a mobile-friendly 2D arcade fighting game.">
-<meta property="og:image" content="streetkings.jpg">
+<meta property="og:image" content="streetkings.PNG">
 <meta property="og:image:alt" content="STREET HEAT arcade fighting game cover featuring two fighters facing off on a neon-lit city street">
 <meta property="og:image:type" content="image/png">
 <meta property="og:site_name" content="SENSTACK Games">
@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="STREET HEAT — 2D Fight Demo">
 <meta name="twitter:description" content="Fight. Survive. Dominate. Experience animated combat, special moves, and rival AI in STREET HEAT.">
-<meta name="twitter:image" content="streetkings.jpg">
+<meta name="twitter:image" content="streetkings.PNG">
 <meta name="twitter:image:alt" content="Neon STREET HEAT fighting game poster">
 
 <link rel="icon" type="image/png" href="streetkings.PNG">
@@ -94,9 +94,26 @@ canvas{display:block;width:100%;height:100%}
 #splashTitle span{color:var(--pink)}
 #splashTag{font-size:11px;letter-spacing:4px;color:#f3dce8;margin:0 0 20px}
 #enterGame{width:100%;min-height:56px;font-size:15px;letter-spacing:2px}
-#videoIntro{position:fixed;inset:0;z-index:29;background:#000;display:flex;align-items:center;justify-content:center}
-#videoIntro video{width:100%;height:100%;object-fit:contain;background:#000}
-#skipVideo{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:2;width:auto;padding:0 18px;min-height:40px;background:#17121fdd}
+#videoIntro{position:fixed;inset:0;z-index:29;background:#05030a;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+#videoIntro:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,3,18,.08),transparent 45%,rgba(8,3,18,.34))}
+#videoIntro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#05030a}
+#skipVideo{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));z-index:3;width:auto;padding:0 20px;min-height:42px;background:linear-gradient(135deg,#ffbd45,#ff6b24 55%,#b62962);border:1px solid #ffe08a;color:#160b18;border-radius:5px;box-shadow:0 0 18px #ff7b3680,0 4px 0 #4b1732;letter-spacing:1.5px}
+/* Unified STREET HEAT poster-inspired controls */
+.btn{position:relative;border:1px solid #ffbd55;border-radius:7px;background:linear-gradient(145deg,#392044 0%,#211329 55%,#130d1d 100%);color:#fff3dc;font-weight:950;letter-spacing:.8px;text-shadow:0 2px 2px #100713;box-shadow:inset 0 1px 0 #ffffff26,0 0 12px #a32d7040,0 4px 0 #09060d;transition:transform .08s ease,filter .12s ease,border-color .12s ease}
+.btn:before{content:"";position:absolute;inset:2px;border:1px solid #ffffff12;border-radius:4px;pointer-events:none}
+.btn:active,.btn.down{transform:translateY(3px);filter:brightness(1.25);box-shadow:inset 0 1px 0 #ffffff22,0 1px 0 #09060d;background:linear-gradient(145deg,#8c315e,#432044)}
+.btn.attack{border-color:#ff9b42;background:linear-gradient(135deg,#ffbd45 0%,#ff6b24 42%,#b62962 100%);color:#1b0b16;text-shadow:0 1px 0 #ffdca0;box-shadow:inset 0 1px 0 #fff5c8,0 0 15px #ff6b2480,0 4px 0 #5b1a2c}
+.btn.special{border-color:#63eaff;background:linear-gradient(135deg,#572d91,#28205b 60%,#16112d);color:#8cf4ff;text-shadow:0 0 8px #45dfff;box-shadow:inset 0 1px 0 #ffffff30,0 0 14px #5c6bff66,0 4px 0 #09060d}
+.btn.sel,.pick .btn.sel,.padList .btn.sel{border-color:#ffe17a;background:linear-gradient(135deg,#ffbd45,#ff6b24 48%,#a92b69);color:#1b0b16;box-shadow:0 0 0 2px #ffdc74,0 0 20px #ff8a3d88,0 4px 0 #4d1730}
+#radioBtn{color:#ffd27b;border-color:#ffb64c;background:linear-gradient(145deg,#432044,#171020)}
+#radioBtn.on{color:#73edff;border-color:#73edff;box-shadow:0 0 14px #58e8ef99,0 4px 0 #09060d}
+#radioBtn.loading{color:#ffd27b;border-color:#ffd27b}
+#radioBtn.err{color:#ff7087;border-color:#ff7087}
+#dpad .btn{border-radius:7px}
+#controls.retro .actions .btn{border-radius:7px}
+#controls.retro [data-act=punch],#controls.retro [data-act=kick],#controls.retro [data-act=special]{background:linear-gradient(135deg,#392044,#211329 55%,#130d1d);color:#fff3dc;border-color:#ffbd55}
+#controls.playstation .actions .btn{border-radius:9px}
+.playstation [data-act=special],.playstation [data-act=punch],.playstation .actions [data-act=block],.playstation [data-act=kick]{color:#fff3dc!important}
 
 @media(min-width:760px){#app{max-width:900px;margin:auto;border-left:1px solid #302638;border-right:1px solid #302638}#controls{max-width:700px;width:100%;margin:0 auto}#stage{margin:0 16px}}
 @media(max-height:650px){header{padding-top:5px}#hud{padding-bottom:5px}#controls{padding-top:6px;gap:6px}.btn{min-height:40px}.dialog{padding:15px}.dialog h2{font-size:22px}.pick .btn canvas{width:48px;height:54px}.pick .btn.rnd{min-height:70px}}
@@ -115,12 +132,23 @@ canvas{display:block;width:100%;height:100%}
 #controls.playstation .actions .btn{min-height:44px;border-radius:30px;font-size:11px}
 .playstation [data-act=special]{grid-area:tri;color:#4fe0b0!important}.playstation [data-act=punch]{grid-area:sq;color:#ff9ad5}.playstation .actions [data-act=block]{grid-area:ci;color:#ff6b6b}.playstation [data-act=kick]{grid-area:cr;color:#8fb4ff}.playstation [data-act=dodge]{grid-area:dodge}.playstation [data-act=rematch]{grid-area:reme}
 #padList .btn{text-align:left;padding:10px;line-height:1.6}#padList b{display:block;font-size:14px}#padList .btn.sel,.pick .btn.sel{border-color:var(--gold)}.pick .btn:disabled,#closeChar:disabled{opacity:.35}
+/* Final theme overrides: keep every controller layout in the STREET HEAT palette */
+.btn:not(.attack):not(.special){border-color:#ffbd55;background:linear-gradient(145deg,#392044 0%,#211329 55%,#130d1d 100%);color:#fff3dc;box-shadow:inset 0 1px 0 #ffffff26,0 0 12px #a32d7040,0 4px 0 #09060d}
+.btn.attack{border-color:#ff9b42;background:linear-gradient(135deg,#ffbd45 0%,#ff6b24 42%,#b62962 100%);color:#1b0b16}
+.btn.special{border-color:#63eaff;background:linear-gradient(135deg,#572d91,#28205b 60%,#16112d);color:#8cf4ff}
+#controls.retro .actions .btn{border-radius:7px}
+#controls.retro [data-act=punch],#controls.retro [data-act=kick],#controls.retro [data-act=special]{background:linear-gradient(135deg,#392044,#211329 55%,#130d1d);color:#fff3dc;border-color:#ffbd55}
+#controls.playstation .actions .btn{border-radius:9px}
+.playstation [data-act=special],.playstation [data-act=punch],.playstation .actions [data-act=block],.playstation [data-act=kick]{color:#fff3dc!important}
+#radioBtn{color:#ffd27b;border-color:#ffb64c;background:linear-gradient(145deg,#432044,#171020)}
+#radioBtn.on{color:#73edff;border-color:#73edff}
+#skipVideo{background:linear-gradient(135deg,#ffbd45,#ff6b24 55%,#b62962);border:1px solid #ffe08a;color:#160b18}
 </style>
 </head>
 <body>
 <div id="app">
 <div id="splash">
-  <img src="streetkings.jpg" alt="Street Heat arcade fighting game splash artwork">
+  <img src="streetkings.PNG" alt="Street Heat arcade fighting game splash artwork">
   <div id="splashContent">
     <h2 id="splashTitle">STREET <span>HEAT</span></h2>
     <p id="splashTag">FIGHT. SURVIVE. OWN THE STREET.</p>
@@ -128,7 +156,7 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 <div id="videoIntro" class="hidden">
-  <video id="introVideo" src="streetheat.mp4" playsinline preload="auto" controls></video>
+  <video id="introVideo" src="streetheat.mp4" playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
   <button class="btn" id="skipVideo" type="button">SKIP INTRO</button>
 </div>
 <header><div><h1>STREET <span>HEAT</span></h1><div id="sub">CITY FIGHTS • ROUND ONE</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="radioBtn" type="button" aria-label="Radio" title="Radio"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2l1.4-1.4zm2.8-2.8a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8l1.4-1.4z"/></svg></button><button class="btn" id="padBtn" type="button" style="min-height:36px;padding:0 10px">PADS</button><button class="btn" id="menuBtn" style="min-height:36px;padding:0 12px">FIGHTERS</button></div></header>
@@ -393,6 +421,8 @@ function playOpeningVideo(){
   splash.classList.add('hidden');
   videoLayer.classList.remove('hidden');
   introVideo.currentTime=0;
+  introVideo.muted=false;
+  introVideo.playsInline=true;
   const playback=introVideo.play();
   if(playback&&playback.catch)playback.catch(()=>finishOpeningVideo());
 }
