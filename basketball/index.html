@@ -35,27 +35,43 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
 .rimhit{animation:clank .35s}
 @keyframes clank{25%{transform:translateX(3px)}60%{transform:translateX(-2px)}}
 .banner{position:absolute;left:0;right:0;top:12px;text-align:center;font:12px var(--px);pointer-events:none;opacity:0}
-.courtwrap{position:relative}
+.courtwrap{position:relative;overflow:hidden}
 .banner.show{animation:ban 1s}
 @keyframes ban{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}80%{opacity:1}100%{opacity:0}}
 .q{font-size:clamp(22px,5.5vw,26px);line-height:1.1;margin:0 0 12px;min-height:2.3em}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:11px 12px;border:3px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000}
 .opt kbd{font:9px var(--px);color:var(--orange);border:2px solid var(--orange);padding:5px 6px}
+.opt small{display:block;font-size:17px;color:var(--muted);margin-top:4px;line-height:1.15}
 .opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--orange);outline:none;box-shadow:3px 3px 0 #000,0 0 14px var(--orange)}
 .opt:disabled{cursor:default}
 .opt.ok{border-color:var(--green);background:#0e2a1f;box-shadow:0 0 16px var(--green)}
 .opt.bad{border-color:var(--pink);background:#2a0e1d;box-shadow:0 0 16px var(--pink)}
+.menu-title{font:11px/1.6 var(--px);text-align:center;color:var(--muted);margin:0 0 10px}
+.bests{font:9px/2 var(--px);color:var(--muted);text-align:center;margin:14px 0 0}
+.bests b{color:var(--gold);font-weight:400}
 .end{text-align:center;padding:18px 8px}
 .end h2{font:16px/1.5 var(--px);color:var(--gold);margin:0 0 12px}
 .end p{margin:8px 0}
 .big{font:30px var(--px);color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
 .btn{margin-top:14px;padding:14px 20px;border:3px solid var(--orange);background:var(--orange);color:#1a0d00;font:11px var(--px);cursor:pointer;box-shadow:4px 4px 0 #000}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.hide{display:none!important}
+.btn.small{margin-top:0;padding:9px 12px;font-size:9px}
+.btn.back{background:#10151d;color:var(--muted);border-color:var(--line);box-shadow:3px 3px 0 #000}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.hint{text-align:center;font-size:20px;color:var(--muted);margin:8px 0}
+.meter{position:relative;height:38px;border:3px solid var(--line);background:#1a2230;margin:8px 0 14px;box-shadow:3px 3px 0 #000}
+.sweet{position:absolute;top:0;bottom:0;left:40%;width:20%;background:rgba(86,227,159,.3);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+.swishz{position:absolute;top:0;bottom:0;left:45%;width:10%;background:rgba(255,209,102,.55)}
+.marker{position:absolute;top:-7px;bottom:-7px;left:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 10px var(--gold)}
+.shootbtn{display:block;width:100%;margin-top:4px;font-size:16px;padding:20px 12px}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hand{width:100%;margin-top:0;padding:28px 10px;font-size:14px}
+.hand:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.record .lead{font:22px var(--px);color:var(--cyan)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-/* HOOPS TRIVIA — ARCADE WIN EFFECTS */
+/* ARCADE WIN EFFECTS */
 @keyframes courtShake {
   0%,100% { transform:translateX(0); }
   20% { transform:translateX(-5px) rotate(-1deg); }
@@ -83,7 +99,7 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
 }
 .court.shake { animation:courtShake .35s; }
 .court.glow { animation:victoryGlow .7s; }
-#score.pop { animation:scorePop .4s; }
+.hud b.pop { animation:scorePop .4s; }
 .victory-word {
   font:clamp(17px,5vw,25px)/1.5 var(--px);
   text-align:center;
@@ -101,10 +117,7 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
   z-index:10;
   animation:confettiFall 1.5s ease-in forwards;
 }
-.courtwrap { overflow:hidden; }
-#end .big {
-  animation:victoryZoom .6s both;
-}
+#end .big { animation:victoryZoom .6s both; }
 #end .champion {
   font:clamp(12px,3.5vw,16px)/1.8 var(--px);
   color:var(--gold);
@@ -116,24 +129,19 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
   margin:12px 0;
   background:#211707;
 }
+.hide{display:none!important}
 @media (prefers-reduced-motion:reduce) {
   .confetti-piece { display:none; }
-  .court.shake,.court.glow,#score.pop,
+  .court.shake,.court.glow,.hud b.pop,
   #end .big,.victory-word { animation:none; }
 }
-
 </style>
 </head>
 <body>
 <main>
   <h1>HOOPS TRIVIA</h1>
-  <div class="hud">
-    <div>Question<b id="qn">1/10</b></div>
-    <div class="s">Score<b id="score">0</b></div>
-    <div class="f">Streak<b id="streak">0</b></div>
-    <div>Best<b id="best">0</b></div>
-  </div>
-  <div class="timer" id="bar"><i id="fill"></i></div>
+  <div class="row"><button class="btn small" id="soundBtn" type="button" aria-pressed="false">SOUND: OFF</button></div>
+
   <div class="courtwrap">
     <div class="court">
       <svg viewBox="0 0 400 250" aria-label="Basketball hoop">
@@ -152,10 +160,62 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
     </div>
     <div class="banner" id="banner"></div>
   </div>
-  <section id="play">
+
+  <section id="menu">
+    <p class="menu-title">PICK A MODE</p>
+    <div class="opts">
+      <button class="opt" type="button" data-mode="trivia"><kbd>1</kbd><span>TRIVIA<small>10 questions. Answer fast and keep your streak alive.</small></span></button>
+      <button class="opt" type="button" data-mode="shoot"><kbd>2</kbd><span>10-SECOND SHOOTOUT<small>Stop the marker in the green zone. Most makes in 10 seconds wins.</small></span></button>
+      <button class="opt" type="button" data-mode="dribble"><kbd>3</kbd><span>DRIBBLE DASH<small>Alternate hands for 30 dribbles. Fastest clock wins.</small></span></button>
+    </div>
+    <p class="bests" id="bests"></p>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="hud">
+      <div>Question<b id="qn">1/10</b></div>
+      <div class="s">Score<b id="score">0</b></div>
+      <div class="f">Streak<b id="streak">0</b></div>
+      <div>Best<b id="best">0</b></div>
+    </div>
+    <div class="timer" id="bar"><i id="fill"></i></div>
     <p class="q" id="q" aria-live="polite"></p>
     <div class="opts" id="opts"></div>
+    <div class="row"><button class="btn small back" type="button">&larr; MENU</button></div>
   </section>
+
+  <section id="shoot" class="hide">
+    <div class="hud">
+      <div>Makes<b id="s-makes">0</b></div>
+      <div class="s">Points<b id="s-pts">0</b></div>
+      <div class="f">Shots<b id="s-att">0</b></div>
+      <div>Time<b id="s-time">10.0</b></div>
+    </div>
+    <div class="timer" id="sbar"><i id="sfill"></i></div>
+    <div class="meter">
+      <div class="sweet"></div>
+      <div class="swishz"></div>
+      <div class="marker" id="marker"></div>
+    </div>
+    <p class="hint">Green zone = 2 points. Gold center = 3 points.</p>
+    <button class="btn shootbtn" id="shootBtn" type="button">SHOOT (SPACE)</button>
+    <div class="row"><button class="btn small back" type="button">&larr; MENU</button></div>
+  </section>
+
+  <section id="dribble" class="hide">
+    <div class="hud">
+      <div>Dribbles<b id="d-cnt">0/30</b></div>
+      <div class="s">Clock<b id="d-time">0.00s</b></div>
+      <div class="f">Wrong hand<b id="d-pen">0</b></div>
+    </div>
+    <p class="hint" id="d-hint"></p>
+    <div class="hands">
+      <button class="btn hand" id="hl" type="button">LEFT</button>
+      <button class="btn hand" id="hr" type="button">RIGHT</button>
+    </div>
+    <div class="row"><button class="btn small back" type="button">&larr; MENU</button></div>
+  </section>
+
   <section id="end" class="end hide"></section>
 </main>
 
@@ -163,8 +223,8 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
 (function(){
   "use strict";
 
-  // 50 QUESTIONS — ADD MORE ANYTIME
-  // Format: question, four answers, correct answer index
+  // QUESTIONS: add more anytime.
+  // Format: question, four answers, correct answer index (the correct answer is always index 0 here; answers are shuffled on screen)
   var BANK = [
     ["How many players from one team are on the court?",["5","6","7","4"],0],
     ["Who scored 100 points in one NBA game?",["Wilt Chamberlain","Bill Russell","Elgin Baylor","Oscar Robertson"],0],
@@ -215,26 +275,79 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
     ["What is a jump ball used for?",["To contest possession between opposing players","To award three points","To replace a free throw","To end a quarter"],0],
     ["What is an offensive rebound?",["The offense recovers its own team's missed shot","The defense steals a pass","A player scores from half court","A player blocks a dunk"],0],
     ["What is the term for scoring 3 points on a made basket plus a foul and free throw?",["Three-point play","Double-double","Fast break","Jump ball"],0],
-    ["What is a buzzer-beater?",["A shot made just before the game clock expires","A shot after a timeout","A free throw before tipoff","A shot that hits the backboard twice"],0]
+    ["What is a buzzer-beater?",["A shot made just before the game clock expires","A shot after a timeout","A free throw before tipoff","A shot that hits the backboard twice"],0],
+
+    // ---- added questions ----
+    ["How many NBA championships did Michael Jordan win with the Chicago Bulls?",["6","4","5","7"],0],
+    ["How many MVP awards did Bill Russell win?",["5","3","4","6"],0],
+    ["Which team did Wilt Chamberlain score 100 points against?",["New York Knicks","Boston Celtics","Los Angeles Lakers","Detroit Pistons"],0],
+    ["Where was basketball invented?",["Springfield, Massachusetts","Boston, Massachusetts","New York City","Chicago, Illinois"],0],
+    ["How long is an NBA court?",["94 feet","84 feet","90 feet","100 feet"],0],
+    ["How wide is an NBA court?",["50 feet","45 feet","60 feet","40 feet"],0],
+    ["How far is the NBA free-throw line from the backboard?",["15 feet","12 feet","18 feet","20 feet"],0],
+    ["How far is the NBA three-point line at the top of the arc?",["23 feet 9 inches","22 feet","24 feet 6 inches","21 feet"],0],
+    ["How far is the NBA corner three-point line?",["22 feet","23 feet 9 inches","20 feet","25 feet"],0],
+    ["How many timeouts does each team get in a regulation NBA game?",["7","5","4","6"],0],
+    ["How many fouls does a player get before fouling out in NCAA men's basketball?",["5","6","4","7"],0],
+    ["What is the NCAA men's shot clock?",["30 seconds","24 seconds","35 seconds","25 seconds"],0],
+    ["What is the name of the NBA championship trophy?",["Larry O'Brien Trophy","Bill Russell Cup","Naismith Cup","Walter Brown Trophy"],0],
+    ["Who was the No. 1 overall pick in the 1984 NBA Draft?",["Hakeem Olajuwon","Michael Jordan","Patrick Ewing","Charles Barkley"],0],
+    ["Kobe Bryant was drafted by which team before being traded to the Lakers?",["Charlotte Hornets","Seattle SuperSonics","Vancouver Grizzlies","Chicago Bulls"],0],
+    ["Which country did the U.S. Dream Team beat in the 1992 Olympic gold medal game?",["Croatia","Lithuania","Spain","Yugoslavia"],0],
+    ["What is the nickname of the 1992 U.S. men's Olympic team?",["Dream Team","Fab Five","Showtime","Big Three"],0],
+    ["Which NBA team is based in Salt Lake City?",["Utah Jazz","Denver Nuggets","Phoenix Suns","Portland Trail Blazers"],0],
+    ["Which NBA team is based in Memphis?",["Grizzlies","Pelicans","Hornets","Thunder"],0],
+    ["Which NBA team is based in New Orleans?",["Pelicans","Hornets","Grizzlies","Thunder"],0],
+    ["Which NBA team is based in Minneapolis?",["Timberwolves","Thunder","Jazz","Bucks"],0],
+    ["Which NBA team is nicknamed the Thunder?",["Oklahoma City","Seattle","Dallas","Houston"],0],
+    ["Which NBA team is nicknamed the Sixers?",["Philadelphia 76ers","Pittsburgh Pipers","New Jersey Nets","Washington Wizards"],0],
+    ["Which team did the Bulls beat in the 1998 NBA Finals?",["Utah Jazz","Seattle SuperSonics","Los Angeles Lakers","Indiana Pacers"],0],
+    ["Which team won 72 regular-season games in 1995-96?",["Chicago Bulls","Houston Rockets","Seattle SuperSonics","San Antonio Spurs"],0],
+    ["What is a pick and roll?",["A screen followed by the screener moving toward the basket","A pass thrown off the backboard","A defensive double team","A jump ball after a timeout"],0],
+    ["What is a zone defense?",["Defenders guard areas instead of specific players","Every player guards one opponent all game","Defenders only guard inside the paint","A defense that starts after a free throw"],0],
+    ["What is man-to-man defense?",["Each defender guards one specific opponent","The team defends only the three-point line","A defense that uses only two players","A press used after halftime"],0],
+    ["What is a turnover?",["Losing possession without a shot attempt","A made three-pointer","A foul on a made basket","A change of quarters"],0],
+    ["What is a double-double?",["Double digits in two statistical categories","Two dunks in a row","Two free throws in one trip","Two timeouts in one half"],0],
+    ["How many points is a dunk worth?",["2","1","3","4"],0],
+    ["What does a 'hot hand' refer to?",["A player on a streak of made shots","A player with a sprained wrist","A defender who draws a charge","A player who just got a technical foul"],0],
+    ["What is a 'brick' in basketball slang?",["A missed shot","A made free throw","A flagrant foul","A held ball"],0],
+    ["What happens if a team fails to shoot before the shot clock runs out?",["Turnover to the other team","Two free throws","A technical foul","Team loses a timeout"],0],
+    ["What is the G League?",["The NBA's developmental league","A women's college league","The international league","The summer pro league"],0],
+    ["Which Hall of Fame is in Springfield, Massachusetts?",["Basketball Hall of Fame","Baseball Hall of Fame","Football Hall of Fame","Hockey Hall of Fame"],0],
+    ["How long can an offensive player stay in the paint without leaving?",["3 seconds","5 seconds","8 seconds","10 seconds"],0],
+    ["How many seconds does a team have to advance the ball past half court?",["8 seconds","10 seconds","5 seconds","24 seconds"],0],
+    ["Which player is nicknamed The Mailman?",["Karl Malone","Shaquille O'Neal","Dirk Nowitzki","Moses Malone"],0],
+    ["Which player is nicknamed The Answer?",["Allen Iverson","Tim Duncan","Gary Payton","Kevin Garnett"],0],
+    ["Which player was nicknamed The Glove?",["Gary Payton","Scottie Pippen","Michael Cooper","Dennis Rodman"],0],
+    ["Which player is nicknamed The Admiral?",["David Robinson","Patrick Ewing","Alonzo Mourning","Tim Hardaway"],0],
+    ["Which player is nicknamed The Chosen One?",["LeBron James","Kevin Durant","Carmelo Anthony","Derrick Rose"],0],
+    ["What is a bank shot?",["A shot that bounces off the backboard","A shot taken from the corner","A shot in the final second","A shot taken without a dribble"],0],
+    ["What is a putback?",["Scoring on your own offensive rebound before the defense resets","Passing the ball to someone on the bench","A free throw after a technical","A shot from behind the arc"],0],
+    ["What is a crossover?",["A dribble move that switches the ball from one hand to the other","A pass that crosses half court","A shot taken across the lane","A timeout called by two coaches"],0],
+    ["What is a double dribble?",["Dribbling, stopping, then dribbling again","Dribbling with two balls at once","Two players dribbling the same ball","Dribbling right after a foul"],0]
   ];
 
   var ROUNDS=10, TIME=15000;
+  var SHOOT_TIME=10000, DRIBBLES=30, HAND_PENALTY=500;
+  var SCREENS=["menu","play","shoot","dribble","end"];
   var $=function(id){return document.getElementById(id);};
   var ball=$("ball"), net=$("net"), rim=$("rim");
-  var order,idx,score,streak,right,best=0,tm,t0,cur,locked;
-  var soundOn=false, audioCtx=null, roundPoints=0;
 
-  try {
-    best=parseInt(localStorage.getItem("hoops-best"),10)||0;
-  } catch(e) {}
+  var screen="menu";
+  var soundOn=false, audioCtx=null;
+  var flyId=0;
+  var tm=null, sRaf=null, dRaf=null;
+  var bests={trivia:0, shoot:0, dribble:null};
 
-  // Add sound control without editing the HTML.
-  var soundBtn=document.createElement("button");
-  soundBtn.className="btn";
-  soundBtn.style.cssText="display:block;margin:0 auto 12px;padding:9px 12px;font-size:9px";
-  soundBtn.textContent="SOUND: OFF";
-  soundBtn.setAttribute("aria-pressed","false");
-  $("play").parentNode.insertBefore(soundBtn,$("play"));
+  try{
+    bests.trivia=parseInt(localStorage.getItem("hoops-best"),10)||0;
+    bests.shoot=parseInt(localStorage.getItem("hoops-shoot-best"),10)||0;
+    var db=parseInt(localStorage.getItem("hoops-dribble-best"),10);
+    bests.dribble=isNaN(db)?null:db;
+  }catch(e){}
+
+  // ---------- sound ----------
+  var soundBtn=$("soundBtn");
   soundBtn.addEventListener("click",function(){
     soundOn=!soundOn;
     soundBtn.textContent="SOUND: "+(soundOn?"ON":"OFF");
@@ -258,6 +371,7 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
     }catch(e){}
   }
 
+  // ---------- helpers ----------
   function shuffle(a){
     a=a.slice();
     for(var i=a.length-1;i>0;i--){
@@ -267,22 +381,26 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
     return a;
   }
 
-  function hud(){
-    $("qn").textContent=Math.min(idx+1,ROUNDS)+"/"+ROUNDS;
-    $("score").textContent=score;
-    $("streak").textContent=streak;
-    $("best").textContent=best;
+  function show(id){
+    screen=id;
+    SCREENS.forEach(function(s){ $(s).classList.toggle("hide", s!==id); });
   }
 
-  function start(){
+  function stopAll(){
     clearInterval(tm);
-    order=shuffle(BANK).slice(0,ROUNDS);
-    idx=0;score=0;streak=0;right=0;roundPoints=0;
-    $("end").classList.add("hide");
-    $("play").classList.remove("hide");
-    $("bar").classList.remove("low");
-    resetBall();
-    next();
+    cancelAnimationFrame(sRaf);
+    cancelAnimationFrame(dRaf);
+    sRunning=false; sEndPending=false; dRunning=false;
+  }
+
+  function banner(t,c){
+    var b=$("banner");
+    b.textContent=t;
+    b.style.color=c;
+    b.style.textShadow="0 0 10px "+c+",0 0 22px "+c;
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
   }
 
   function resetBall(){
@@ -290,8 +408,163 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
     ball.setAttribute("cy",225);
   }
 
-  function next(){
-    if(idx>=ROUNDS)return finish();
+  function fly(p0,c,p1,ms,done){
+    var my=++flyId, s=Date.now();
+    (function frame(){
+      if(my!==flyId)return;            // a newer animation took over
+      var t=Math.min(1,(Date.now()-s)/ms),u=1-t;
+      ball.setAttribute("cx",u*u*p0[0]+2*u*t*c[0]+t*t*p1[0]);
+      ball.setAttribute("cy",u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]);
+      if(t<1)requestAnimationFrame(frame);
+      else if(done)done();
+    })();
+  }
+
+  function shoot(made,done){
+    if(made){
+      fly([110,225],[135,-10],[200,98],650,function(){
+        net.classList.remove("swish");
+        void net.getBoundingClientRect();
+        net.classList.add("swish");
+        fly([200,98],[200,120],[200,200],300,done);
+      });
+    }else{
+      fly([110,225],[150,0],[234,96],650,function(){
+        rim.classList.remove("rimhit");
+        void rim.getBoundingClientRect();
+        rim.classList.add("rimhit");
+        fly([234,96],[300,30],[330,205],450,done);
+      });
+    }
+  }
+
+  function celebrate(){
+    var court=document.querySelector(".court");
+    court.classList.remove("shake","glow");
+    void court.offsetWidth;
+    court.classList.add("shake","glow");
+  }
+
+  function confetti(amount){
+    var wrap=document.querySelector(".courtwrap");
+    var colors=["#ffd166","#ff8a2b","#42e8f5","#56e39f","#ff4fa3","#ffffff"];
+    for(var i=0;i<amount;i++){
+      var p=document.createElement("i");
+      p.className="confetti-piece";
+      p.style.left=(Math.random()*96)+"%";
+      p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDelay=(Math.random()*.5)+"s";
+      p.style.animationDuration=(1+Math.random())+"s";
+      wrap.appendChild(p);
+      setTimeout(function(el){
+        if(el.parentNode)el.parentNode.removeChild(el);
+      },2600,p);
+    }
+  }
+
+  function mkBtn(label,fn){
+    var b=document.createElement("button");
+    b.className="btn";
+    b.type="button";
+    b.textContent=label;
+    b.addEventListener("click",fn);
+    return b;
+  }
+
+  // Shared end screen for every mode
+  function showEnd(o){
+    stopAll();
+    show("end");
+    var e=$("end");
+    e.innerHTML="";
+
+    var h=document.createElement("h2");
+    h.textContent=o.heading;
+    e.appendChild(h);
+
+    var mood=document.createElement("div");
+    mood.className="champion";
+    mood.textContent=o.mood;
+    e.appendChild(mood);
+
+    var big=document.createElement("div");
+    big.className="big";
+    big.textContent=o.big;
+    e.appendChild(big);
+
+    var rec=document.createElement("div");
+    rec.className="record";
+    o.rows.forEach(function(r){
+      var p=document.createElement("p");
+      p.textContent=r;
+      rec.appendChild(p);
+    });
+    e.appendChild(rec);
+
+    if(o.newBest){
+      var pb=document.createElement("p");
+      pb.className="champion";
+      pb.textContent="NEW PERSONAL BEST!";
+      e.appendChild(pb);
+      confetti(60);
+      beep(880,.15);
+      setTimeout(function(){beep(1100,.2);},150);
+      setTimeout(function(){beep(1320,.3);},330);
+    }else if(o.confetti){
+      confetti(60);
+    }
+
+    var row=document.createElement("div");
+    row.className="row";
+    var again=mkBtn("PLAY AGAIN",function(){o.again();});
+    row.appendChild(again);
+    row.appendChild(mkBtn("MENU",showMenu));
+    e.appendChild(row);
+    again.focus();
+  }
+
+  // ---------- menu ----------
+  function renderBests(){
+    $("bests").innerHTML=
+      "TRIVIA BEST <b>"+bests.trivia+"</b><br>"+
+      "SHOOTOUT BEST <b>"+bests.shoot+" MAKES</b><br>"+
+      "DRIBBLE BEST <b>"+(bests.dribble===null?"--":(bests.dribble/1000).toFixed(2)+"s")+"</b>";
+  }
+
+  function showMenu(){
+    stopAll();
+    show("menu");
+    renderBests();
+  }
+
+  function pick(m){
+    if(m==="trivia")startTrivia();
+    else if(m==="shoot")startShoot();
+    else if(m==="dribble")startDribble();
+  }
+
+  // ---------- MODE 1: TRIVIA ----------
+  var order,idx,score,streak,right,t0,cur,locked;
+
+  function triviaHud(){
+    $("qn").textContent=Math.min(idx+1,ROUNDS)+"/"+ROUNDS;
+    $("score").textContent=score;
+    $("streak").textContent=streak;
+    $("best").textContent=bests.trivia;
+  }
+
+  function startTrivia(){
+    stopAll();
+    order=shuffle(BANK).slice(0,ROUNDS);
+    idx=0;score=0;streak=0;right=0;
+    show("play");
+    $("bar").classList.remove("low");
+    resetBall();
+    nextQ();
+  }
+
+  function nextQ(){
+    if(idx>=ROUNDS)return finishTrivia();
     var item=order[idx];
     cur=shuffle(item[1].map(function(t,i){
       return {t:t,c:i===item[2]};
@@ -311,7 +584,7 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
       bt.addEventListener("click",function(){answer(i);});
       box.appendChild(bt);
     });
-    hud();
+    triviaHud();
     t0=Date.now();
     clearInterval(tm);
     tm=setInterval(tick,100);
@@ -347,7 +620,6 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
       var buzzer=left<3000?100:0;
       var pts=base+combo+buzzer;
       score+=pts;
-      roundPoints+=pts;
 
       $("score").classList.remove("pop");
       void $("score").offsetWidth;
@@ -370,169 +642,251 @@ h1{font:clamp(16px,5vw,22px)/1.3 var(--px);text-align:center;margin:4px 0 14px;c
       shoot(true,function(){
         if(streak>=3)confetti(streak>=5?40:20);
         if(streak>=3||buzzer)celebrate();
-        setTimeout(advance,streak>=5?1100:750);
+        setTimeout(advanceTrivia,streak>=5?1100:750);
       });
     }else{
       streak=0;
       banner(i<0?"TIME'S UP!":"NO GOOD!","#ff4fa3");
       beep(180,.2);
-      shoot(false,function(){setTimeout(advance,850);});
+      shoot(false,function(){setTimeout(advanceTrivia,850);});
     }
-    hud();
+    triviaHud();
   }
 
-  function celebrate(){
-    var court=document.querySelector(".court");
-    court.classList.remove("shake","glow");
-    void court.offsetWidth;
-    court.classList.add("shake","glow");
-  }
-
-  function confetti(amount){
-    var wrap=$(".courtwrap");
-    var colors=["#ffd166","#ff8a2b","#42e8f5","#56e39f","#ff4fa3","#ffffff"];
-    for(var i=0;i<amount;i++){
-      var p=document.createElement("i");
-      p.className="confetti-piece";
-      p.style.left=(Math.random()*96)+"%";
-      p.style.background=colors[Math.floor(Math.random()*colors.length)];
-      p.style.animationDelay=(Math.random()*.5)+"s";
-      p.style.animationDuration=(1+Math.random())+"s";
-      wrap.appendChild(p);
-      setTimeout(function(el){
-        if(el.parentNode)el.parentNode.removeChild(el);
-      },2600,p);
-    }
-  }
-
-  function advance(){
+  function advanceTrivia(){
+    if(screen!=="play")return;   // player left for the menu mid-animation
     idx++;
     resetBall();
-    next();
+    nextQ();
   }
 
-  function banner(t,c){
-    var b=$("banner");
-    b.textContent=t;
-    b.style.color=c;
-    b.style.textShadow="0 0 10px "+c+",0 0 22px "+c;
-    b.classList.remove("show");
-    void b.offsetWidth;
-    b.classList.add("show");
-  }
-
-  function fly(p0,c,p1,ms,done){
-    var s=Date.now();
-    (function frame(){
-      var t=Math.min(1,(Date.now()-s)/ms),u=1-t;
-      ball.setAttribute("cx",u*u*p0[0]+2*u*t*c[0]+t*t*p1[0]);
-      ball.setAttribute("cy",u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]);
-      if(t<1)requestAnimationFrame(frame);
-      else done();
-    })();
-  }
-
-  function shoot(made,done){
-    if(made){
-      fly([110,225],[135,-10],[200,98],650,function(){
-        net.classList.remove("swish");
-        void net.getBoundingClientRect();
-        net.classList.add("swish");
-        fly([200,98],[200,120],[200,200],300,done);
-      });
-    }else{
-      fly([110,225],[150,0],[234,96],650,function(){
-        rim.classList.remove("rimhit");
-        void rim.getBoundingClientRect();
-        rim.classList.add("rimhit");
-        fly([234,96],[300,30],[330,205],450,done);
-      });
-    }
-  }
-
-  function finish(){
-    clearInterval(tm);
-    var nb=score>best;
+  function finishTrivia(){
+    var nb=score>bests.trivia;
     if(nb){
-      best=score;
-      try{localStorage.setItem("hoops-best",String(best));}catch(e){}
+      bests.trivia=score;
+      try{localStorage.setItem("hoops-best",String(score));}catch(e){}
     }
-
     var rank=right>=10?"PERFECT GAME":
              right>=9?"MVP":
              right>=7?"ALL-STAR":
              right>=5?"STARTER":
              right>=3?"ROOKIE PRO":"ROOKIE";
-
-    var e=$("end");
-    $("play").classList.add("hide");
-    soundBtn.classList.add("hide");
-    e.classList.remove("hide");
-
-    e.innerHTML="";
-    var heading=document.createElement("h2");
-    heading.textContent=right===10?"CHAMPIONSHIP!!!":"FINAL BUZZER";
-    e.appendChild(heading);
-
-    var trophy=document.createElement("div");
-    trophy.className="champion";
-    trophy.textContent=right===10?"PERFECT 10 FOR 10!":
-                       right>=7?"YOU OWNED THE COURT!":
-                       right>=5?"SOLID PERFORMANCE!":"KEEP SHOOTING!";
-    e.appendChild(trophy);
-
-    var big=document.createElement("div");
-    big.className="big";
-    big.textContent=score;
-    e.appendChild(big);
-
-    var record=document.createElement("div");
-    record.className="record";
-    record.innerHTML="<p>"+right+" / "+ROUNDS+" CORRECT</p>"+
-      "<p>RANK: <b style='color:var(--orange)'></b></p>";
-    record.querySelector("b").textContent=rank;
-    e.appendChild(record);
-
-    var detail=document.createElement("p");
-    detail.textContent="Points earned this round: "+roundPoints;
-    e.appendChild(detail);
-
-    if(nb){
-      var pb=document.createElement("p");
-      pb.className="champion";
-      pb.textContent="NEW HIGH SCORE!";
-      e.appendChild(pb);
-      confetti(60);
-      beep(880,.15);
-      setTimeout(function(){beep(1100,.2);},150);
-      setTimeout(function(){beep(1320,.3);},330);
-    }else if(right===10){
-      confetti(60);
-    }
-
-    var again=document.createElement("button");
-    again.className="btn";
-    again.id="again";
-    again.textContent="PLAY AGAIN";
-    again.addEventListener("click",function(){
-      soundBtn.classList.remove("hide");
-      start();
+    showEnd({
+      heading: right===10?"CHAMPIONSHIP!!!":"FINAL BUZZER",
+      mood: right===10?"PERFECT 10 FOR 10!":
+            right>=7?"YOU OWNED THE COURT!":
+            right>=5?"SOLID PERFORMANCE!":"KEEP SHOOTING!",
+      big: score,
+      rows: [right+" / "+ROUNDS+" CORRECT","RANK: "+rank],
+      newBest: nb,
+      confetti: right===10,
+      again: startTrivia
     });
-    e.appendChild(again);
-    again.focus();
-
-    $("fill").style.width="0%";
-    hud();
   }
 
+  // ---------- MODE 2: 10-SECOND SHOOTOUT ----------
+  var sMakes=0, sPts=0, sAtt=0, sStart=0, sRunning=false, sLocked=false, sEndPending=false;
+
+  function meterPos(el){
+    // Triangle wave 0 -> 1 -> 0. The marker speeds up a little with every make.
+    var period=Math.max(650,1100-sMakes*40);
+    var ph=(el%period)/period;
+    return ph<.5?ph*2:2-ph*2;
+  }
+
+  function shootHud(){
+    $("s-makes").textContent=sMakes;
+    $("s-pts").textContent=sPts;
+    $("s-att").textContent=sAtt;
+  }
+
+  function startShoot(){
+    stopAll();
+    show("shoot");
+    sMakes=0; sPts=0; sAtt=0;
+    sRunning=true; sLocked=false; sEndPending=false;
+    $("sbar").classList.remove("low");
+    $("sfill").style.width="100%";
+    $("s-time").textContent="10.0";
+    resetBall();
+    shootHud();
+    sStart=performance.now();
+    sRaf=requestAnimationFrame(shootFrame);
+  }
+
+  function shootFrame(now){
+    if(!sRunning)return;
+    var el=now-sStart;
+    var left=Math.max(0,SHOOT_TIME-el);
+    $("sfill").style.width=(left/SHOOT_TIME*100)+"%";
+    $("sbar").classList.toggle("low",left<3000);
+    $("s-time").textContent=(left/1000).toFixed(1);
+    $("marker").style.left=(meterPos(el)*100)+"%";
+    if(left<=0){
+      sRunning=false;
+      if(sLocked){ sEndPending=true; }   // wait for the ball to land
+      else finishShoot();
+      return;
+    }
+    sRaf=requestAnimationFrame(shootFrame);
+  }
+
+  function takeShot(){
+    if(!sRunning||sLocked)return;
+    var el=performance.now()-sStart;
+    if(el>=SHOOT_TIME)return;
+    var off=Math.abs(meterPos(el)-.5);
+    var made=off<.1;       // inside the green zone (40% to 60%)
+    var swish=off<.05;     // inside the gold center (45% to 55%)
+    sLocked=true;
+    sAtt++;
+    if(made){
+      sMakes++;
+      sPts+= swish?3:2;
+      banner(swish?"SWISH! +3":"GOOD! +2","#56e39f");
+      beep(740,.09);
+    }else{
+      banner("MISS","#ff4fa3");
+      beep(180,.2);
+    }
+    shootHud();
+    resetBall();
+    shoot(made,function(){
+      sLocked=false;
+      if(sEndPending)finishShoot();
+    });
+  }
+
+  function finishShoot(){
+    sRunning=false; sEndPending=false;
+    cancelAnimationFrame(sRaf);
+    $("s-time").textContent="0.0";
+    var nb=sMakes>bests.shoot;
+    if(nb){
+      bests.shoot=sMakes;
+      try{localStorage.setItem("hoops-shoot-best",String(sMakes));}catch(e){}
+    }
+    var pct=sAtt?Math.round(sMakes/sAtt*100):0;
+    showEnd({
+      heading: "BUZZER!",
+      mood: sMakes>=10?"HOT HANDS!":sMakes>=6?"SOLID SHOOTING!":"KEEP SHOOTING!",
+      big: sMakes+" MAKES",
+      rows: ["POINTS: "+sPts,"SHOTS: "+sAtt+"   ACCURACY: "+pct+"%"],
+      newBest: nb,
+      confetti: sMakes>=6,
+      again: startShoot
+    });
+  }
+
+  // ---------- MODE 3: DRIBBLE DASH ----------
+  var HAND_X=[120,280];
+  var dCount=0, dPenN=0, dLast=-1, dLastX=110, dStart=0, dRunning=false, dDone=false;
+
+  function dribHud(){
+    $("d-cnt").textContent=dCount+"/"+DRIBBLES;
+    $("d-pen").textContent=dPenN;
+  }
+
+  function startDribble(){
+    stopAll();
+    show("dribble");
+    dCount=0; dPenN=0; dLast=-1; dLastX=110;
+    dRunning=false; dDone=false;
+    resetBall();
+    dribHud();
+    $("d-time").textContent="0.00s";
+    $("d-hint").textContent="Alternate LEFT and RIGHT. The clock starts on your first dribble. Arrow keys or A / D also work.";
+  }
+
+  function dribFrame(){
+    if(!dRunning)return;
+    var total=performance.now()-dStart+dPenN*HAND_PENALTY;
+    $("d-time").textContent=(total/1000).toFixed(2)+"s";
+    dRaf=requestAnimationFrame(dribFrame);
+  }
+
+  function bounce(side){
+    var x=HAND_X[side];
+    var from=dLastX;
+    dLastX=x;
+    fly([from,225],[(from+x)/2,40],[x,225],150,null);
+  }
+
+  function dribble(side){
+    if(screen!=="dribble"||dDone)return;
+    if(!dRunning){
+      dRunning=true;
+      dStart=performance.now();
+      dRaf=requestAnimationFrame(dribFrame);
+    }
+    if(side===dLast){
+      dPenN++;
+      banner("WRONG HAND +0.5s","#ff4fa3");
+      beep(180,.15);
+    }else{
+      dCount++;
+      dLast=side;
+      beep(520,.04);
+    }
+    bounce(side);
+    dribHud();
+    if(dCount>=DRIBBLES)finishDribble();
+  }
+
+  function finishDribble(){
+    dDone=true; dRunning=false;
+    cancelAnimationFrame(dRaf);
+    var total=Math.round(performance.now()-dStart+dPenN*HAND_PENALTY);
+    $("d-time").textContent=(total/1000).toFixed(2)+"s";
+    var nb=bests.dribble===null||total<bests.dribble;
+    if(nb){
+      bests.dribble=total;
+      try{localStorage.setItem("hoops-dribble-best",String(total));}catch(e){}
+    }
+    showEnd({
+      heading: "FINAL DRIBBLE",
+      mood: total<8000?"LIGHTNING HANDS!":
+            total<11000?"ALL-STAR HANDLES!":
+            total<15000?"SOLID BALL CONTROL!":"KEEP DRIBBLING!",
+      big: (total/1000).toFixed(2)+"s",
+      rows: [DRIBBLES+" DRIBBLES",
+             "WRONG-HAND PENALTIES: "+dPenN+" (+"+(dPenN*HAND_PENALTY/1000).toFixed(1)+"s)"],
+      newBest: nb,
+      confetti: nb,
+      again: startDribble
+    });
+  }
+
+  // ---------- wiring ----------
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    b.addEventListener("click",function(){ pick(b.getAttribute("data-mode")); });
+  });
+  document.querySelectorAll(".back").forEach(function(b){
+    b.addEventListener("click",showMenu);
+  });
+  $("shootBtn").addEventListener("click",takeShot);
+  $("hl").addEventListener("click",function(){ dribble(0); });
+  $("hr").addEventListener("click",function(){ dribble(1); });
+
   document.addEventListener("keydown",function(e){
-    var n=parseInt(e.key,10);
-    if(n>=1&&n<=4&&!locked&&!$("play").classList.contains("hide")){
-      answer(n-1);
+    if(screen==="play"){
+      var n=parseInt(e.key,10);
+      if(n>=1&&n<=4&&!locked)answer(n-1);
+    }else if(screen==="menu"){
+      var m=parseInt(e.key,10);
+      if(m>=1&&m<=3)pick(["trivia","shoot","dribble"][m-1]);
+    }else if(screen==="shoot"){
+      if(e.key===" "||e.key==="Enter"){
+        e.preventDefault();
+        takeShot();
+      }
+    }else if(screen==="dribble"){
+      if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){ e.preventDefault(); dribble(0); }
+      else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D"){ e.preventDefault(); dribble(1); }
     }
   });
 
-  start();
+  showMenu();
 })();
 </script>
 
