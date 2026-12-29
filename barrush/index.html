@@ -523,6 +523,57 @@
     background:linear-gradient(180deg,#3a2a52,#22173a);
     border-top:2px solid var(--mint); box-shadow:0 -4px 14px rgba(45,230,168,.25);
   }
+
+  /* ===== TICKETS, CHECKOUT, CASH DRAWER, SHIFT REPORT ===== */
+  #queue-strip{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; flex-shrink:0; }
+  #queue-strip::-webkit-scrollbar{ display:none; }
+  .tk-card{
+    flex:0 0 auto; min-width:92px; text-align:left; font-family:inherit; cursor:pointer;
+    background:var(--surface); color:var(--cream); border:1px solid var(--line);
+    border-radius:12px; padding:6px 9px; display:flex; flex-direction:column; gap:2px;
+  }
+  .tk-card.active{ border-color:var(--gold); }
+  .tk-card.ready{ border-color:var(--mint); }
+  .tk-card-id{ font-family:monospace; font-size:.68rem; color:var(--cream-dim); }
+  .tk-card-status{ font-size:.72rem; font-weight:700; }
+  .tk-card-total{ font-size:.7rem; color:var(--gold); }
+  #item-tabs{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; width:100%; max-width:300px; }
+  .item-tab{
+    font-family:inherit; font-size:.68rem; color:var(--cream); background:var(--surface-2);
+    border:1px solid var(--line); border-radius:10px; padding:7px 9px; min-height:36px; cursor:pointer;
+  }
+  .item-tab.active{ border-color:var(--gold); color:var(--gold); }
+  .item-tab.done{ opacity:.55; text-decoration:line-through; }
+  #pay-btn{ width:100%; max-width:300px; min-height:48px; }
+  .sheet{
+    position:absolute; inset:0; z-index:20; background:rgba(5,5,10,.86);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .sheet.hidden{ display:none; }
+  .sheet-inner{
+    width:100%; max-width:360px; background:var(--surface); border:1px solid var(--line);
+    border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:12px;
+  }
+  .sheet-line{ margin:0; color:var(--cream-dim); font-size:.9rem; }
+  .reg-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .reg-grid > div{ background:var(--surface-2); border-radius:10px; padding:8px; display:flex; flex-direction:column; }
+  .reg-l{ font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:var(--cream-dim); }
+  .reg-v{ font-family:monospace; font-size:1.2rem; color:var(--cream); }
+  .reg-msg{ min-height:2.4em; margin:0; font-size:.75rem; color:var(--cherry); }
+  .reg-bills{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .bill{
+    min-height:64px; font-family:inherit; font-size:1.3rem; font-weight:700; color:#06281d;
+    background:var(--mint); border:none; border-radius:12px; cursor:pointer;
+  }
+  .reg-actions{ display:flex; gap:8px; }
+  .reg-actions .btn{ flex:1; }
+  #shift-report{ padding:24px 20px; overflow-y:auto; align-items:center; }
+  #report-inner{ width:100%; max-width:380px; }
+  #report-body{ margin-top:8px; }
+  .rep-section{ font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; color:var(--gold); margin-top:12px; }
+  .rep-row{ display:flex; justify-content:space-between; gap:10px; font-size:.9rem; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .rep-row.total{ font-weight:700; color:var(--mint); }
+  .rep-note{ font-size:.68rem; color:var(--cream-dim); margin:12px 0; line-height:1.4; }
 </style>
 </head>
 <body>
@@ -624,8 +675,11 @@
         <div class="recipe-row" id="recipe-row"></div>
       </div>
 
+      <div id="item-tabs"></div>
+      <button class="btn btn-primary" id="pay-btn" type="button" style="display:none">Take payment</button>
+
       <div class="patience-wrap">
-        <div class="patience-label"><span>Patience</span><span id="patience-pct">100%</span></div>
+        <div class="patience-label"><span id="patience-title">Patience</span><span id="patience-pct">100%</span></div>
         <div class="patience-track"><div class="patience-fill" id="patience-fill"></div></div>
       </div>
 
@@ -635,6 +689,51 @@
     <div id="rail">
       <div id="rail-label">Speed Rail</div>
       <div id="ingredient-grid"></div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div id="pay-sheet" class="sheet hidden">
+    <div class="sheet-inner">
+      <span class="over-eyebrow">Checkout</span>
+      <p class="sheet-line" id="pay-total">Total $0</p>
+      <button class="btn btn-primary" id="pay-card-btn" type="button">Card · instant</button>
+      <button class="btn btn-ghost" id="pay-cash-btn" type="button">Cash · open register</button>
+      <button class="btn-link" id="pay-close-btn" type="button">Back to ticket</button>
+    </div>
+  </div>
+
+  <!-- CASH DRAWER -->
+  <div id="register" class="sheet hidden">
+    <div class="sheet-inner">
+      <span class="over-eyebrow">Cash drawer</span>
+      <div class="reg-grid">
+        <div><span class="reg-l">Order total</span><span class="reg-v" id="reg-total">$0</span></div>
+        <div><span class="reg-l">Tendered</span><span class="reg-v" id="reg-tendered">$0</span></div>
+        <div><span class="reg-l">Change owed</span><span class="reg-v" id="reg-owed">$0</span></div>
+        <div><span class="reg-l">Change remaining</span><span class="reg-v" id="reg-left">$0</span></div>
+      </div>
+      <p class="reg-msg" id="reg-msg"></p>
+      <div class="reg-bills">
+        <button class="bill" type="button" data-bill="5" aria-label="Give a five dollar bill">$5</button>
+        <button class="bill" type="button" data-bill="10" aria-label="Give a ten dollar bill">$10</button>
+        <button class="bill" type="button" data-bill="20" aria-label="Give a twenty dollar bill">$20</button>
+      </div>
+      <div class="reg-actions">
+        <button class="btn btn-ghost" id="reg-undo-btn" type="button">Undo bill</button>
+        <button class="btn btn-ghost" id="reg-back-btn" type="button">Back to ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHIFT REPORT -->
+  <div id="shift-report" class="screen hidden">
+    <div id="report-inner">
+      <span class="over-eyebrow">Shift Report</span>
+      <h1 class="display" id="report-reason">Closing time</h1>
+      <div id="report-body"></div>
+      <p class="rep-note">Net bar revenue is collected sales minus wasted ingredients and cash errors. Lost sales are shown but never deducted, because they were never collected. Tips are your earnings and stay out of bar revenue.</p>
+      <button class="btn btn-primary" id="report-continue" type="button">See results</button>
     </div>
   </div>
 
@@ -711,70 +810,27 @@
   const FORMSPREE_URL = "https://formspree.io/f/xojoaopl";
   const STORAGE_KEY = "mackmagic_bartender_rush";
   const MAX_LIVES = 3;
-  const QUEUE_VISIBLE = 5;
-  const CLEAN_EVERY = 4;        // cleaning challenge after every 4 drinks
-  const MILESTONE_EVERY = 5;    // rush milestone every 5 drinks
-  const MILESTONE_BONUS = 25;
+  const SEATS = 4;               // max open tickets at once
+  const TRAINING_CUSTOMERS = 5;  // customers 1-5: no timers, no walkaways
+  const SHIFT_CUSTOMERS = 12;    // shift closes after this many guests and every ticket is settled
+  const DRINK_SECONDS = 20;      // prep window per drink or food item in rush mode
+  const PAY_SECONDS = 30;        // pickup/payment patience once an order is ready
+  const DRUNK_AT = 3;            // drinks before a guest gets food only
+  const REORDER_CHANCE = 0.6;    // chance a paid guest orders again
+  const CLEAN_EVERY = 4;         // cleaning challenge after every 4 drinks
+  const MILESTONE_EVERY = 5;     // banner every 5 drinks
+  const WASTE_COST = 2;          // wasted ingredient per wrong pour
+  const CASH_ERROR_COST = 5;     // cash-handling mistake
+  const SHIFT_EXPENSES = 0;      // placeholder for fixed shift costs (not set yet)
 
-  // Supabase — anon public REST, no backend code.
-  // Fill these in from Project Settings > API after running supabase-setup.sql
   const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL"; // e.g. https://xxxxx.supabase.co
   const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
   const LEADERBOARD_TABLE = "leaderboard";
   const LEADERBOARD_LIMIT = 10;
 
-  // Radio — STV Fit channel, embedded live player
-  // Jukebox: paste the MACKINTHEDARK station embed URL here.
+  // Jukebox: MACKINTHEDARK direct audio stream
   const JUKEBOX_STREAM_URL = "https://listen.streamaudio.co/proxy/mackinthedark/stream";
   const JUKEBOX_TITLE = "Mackinthedark jukebox";
-
-  const DRINK_SECONDS = 20;    // each drink must be made within this
-  const DRUNK_AT = 3;          // drinks before a customer gets food instead
-  const REORDER_CHANCE = 0.7;  // chance a served customer orders again
-  const FOOD_TIP = 10;
-  const SEATS = 4;
-  const OUTFITS = ["detroit","orange","green","white","teal","red"];
-
-  const INGREDIENTS = [
-    { id:"rum",    name:"Rum",    ico:"🥃" },
-    { id:"vodka",  name:"Vodka",  ico:"🍶" },
-    { id:"tequila",name:"Tequila",ico:"🌵" },
-    { id:"whiskey",name:"Whiskey",ico:"🥃" },
-    { id:"gin",    name:"Gin",    ico:"🌿" },
-    { id:"mint",   name:"Mint",   ico:"🍃" },
-    { id:"lime",   name:"Lime",   ico:"🍈" },
-    { id:"lemon",  name:"Lemon",  ico:"🍋" },
-    { id:"soda",   name:"Soda",   ico:"🫧" },
-    { id:"cola",   name:"Cola",   ico:"🥤" },
-    { id:"sugar",  name:"Sugar",  ico:"🧂" },
-    { id:"shake",  name:"Shake",  ico:"🧊" },
-  ];
-
-  const RECIPES = [
-    { name:"Mojito",        steps:["rum","mint","lime","soda"] },
-    { name:"Margarita",     steps:["tequila","lime","sugar","shake"] },
-    { name:"Whiskey Sour",  steps:["whiskey","lemon","sugar","shake"] },
-    { name:"Rum & Coke",    steps:["rum","cola"] },
-    { name:"Gin Fizz",      steps:["gin","lemon","sugar","soda"] },
-    { name:"Vodka Soda",    steps:["vodka","soda","lime"] },
-    { name:"Tequila Sunrise",steps:["tequila","sugar","shake"] },
-    { name:"Daiquiri",      steps:["rum","lime","sugar","shake"] },
-  ];
-
-  const FOOD_INGREDIENTS = [
-    { id:"bun",     name:"Bun",     ico:"🍞" },
-    { id:"patty",   name:"Patty",   ico:"🥩" },
-    { id:"cheese",  name:"Cheese",  ico:"🧀" },
-    { id:"fries",   name:"Fries",   ico:"🍟" },
-    { id:"ketchup", name:"Ketchup", ico:"🍅" },
-  ];
-  const ALL_INGREDIENTS = INGREDIENTS.concat(FOOD_INGREDIENTS);
-  const FOOD_RECIPES = [
-    { name:"Burger", kind:"food", steps:["bun","patty","cheese","bun"] },
-    { name:"Fries",  kind:"food", steps:["fries","ketchup"] },
-  ];
-
-  const NAMES = ["Jordan","Casey","Priya","Diego","Sam","Avery","Leah","Marcus","Ruth","Theo","Nina","Carlos","Beau","Ivy","Dante","Mara"];
 
   // Timed, ordered training challenges.
   // Adapt these examples to your venue's actual procedures.
@@ -821,47 +877,130 @@
     }
   ];
 
+  // ---------- STATIONS AND INGREDIENTS ----------
+  // Bar station (drinks)
+  const INGREDIENTS = [
+    { id:"rum",    name:"Rum",    ico:"🥃" },
+    { id:"vodka",  name:"Vodka",  ico:"🍶" },
+    { id:"tequila",name:"Tequila",ico:"🌵" },
+    { id:"whiskey",name:"Whiskey",ico:"🥃" },
+    { id:"gin",    name:"Gin",    ico:"🌿" },
+    { id:"mint",   name:"Mint",   ico:"🍃" },
+    { id:"lime",   name:"Lime",   ico:"🍈" },
+    { id:"lemon",  name:"Lemon",  ico:"🍋" },
+    { id:"soda",   name:"Soda",   ico:"🫧" },
+    { id:"cola",   name:"Cola",   ico:"🥤" },
+    { id:"sugar",  name:"Sugar",  ico:"🧂" },
+    { id:"shake",  name:"Shake",  ico:"🧊" },
+  ];
+
+  // Kitchen station (food)
+  const FOOD_INGREDIENTS = [
+    { id:"bun",      name:"Bun",      ico:"🍞" },
+    { id:"patty",    name:"Patty",    ico:"🥩" },
+    { id:"cheese",   name:"Cheese",   ico:"🧀" },
+    { id:"fries",    name:"Fries",    ico:"🍟" },
+    { id:"ketchup",  name:"Ketchup",  ico:"🍅" },
+    { id:"chicken",  name:"Chicken",  ico:"🍗" },
+    { id:"chips",    name:"Chips",    ico:"🥨" },
+    { id:"jalapenos",name:"Jalapeños",ico:"🌶️" },
+    { id:"salsa",    name:"Salsa",    ico:"🥫" },
+    { id:"hotdog",   name:"Hot dog",  ico:"🌭" },
+    { id:"onions",   name:"Onions",   ico:"🧅" },
+    { id:"chili",    name:"Chili",    ico:"🥣" },
+    { id:"sauce",    name:"Sauce",    ico:"🫙" },
+  ];
+
+  const ALL_INGREDIENTS = INGREDIENTS.concat(FOOD_INGREDIENTS);
+
+  // ---------- MENU ----------
+  // Mixed drinks $15, shots $5, food priced in $5 steps so change is always whole bills and coins of $5.
+  const RECIPES = [
+    { name:"Mojito",        steps:["rum","mint","lime","soda"] },
+    { name:"Margarita",     steps:["tequila","lime","sugar","shake"] },
+    { name:"Whiskey Sour",  steps:["whiskey","lemon","sugar","shake"] },
+    { name:"Rum & Coke",    steps:["rum","cola"] },
+    { name:"Gin Fizz",      steps:["gin","lemon","sugar","soda"] },
+    { name:"Vodka Soda",    steps:["vodka","soda","lime"] },
+    { name:"Tequila Sunrise",steps:["tequila","sugar","shake"] },
+    { name:"Daiquiri",      steps:["rum","lime","sugar","shake"] },
+  ];
+  const SHOTS = [
+    { name:"Whiskey Shot", steps:["whiskey"] },
+    { name:"Tequila Shot", steps:["tequila","lime","sugar"] },
+  ];
+
+  function menuItem(name, steps, station, type, price){
+    return { name, steps, station, type, price };
+  }
+
+  const DRINK_MENU = [
+    ...RECIPES.map(r => menuItem(r.name, r.steps, "bar", "mixed", 15)),
+    ...SHOTS.map(r => menuItem(r.name, r.steps, "bar", "shot", 5)),
+  ];
+
+  const FOOD_MENU = [
+    menuItem("Cheeseburger",      ["bun","patty","cheese","bun"],        "kitchen", "food", 15),
+    menuItem("Loaded Fries",      ["fries","cheese","ketchup"],          "kitchen", "food", 10),
+    menuItem("Chicken Sliders",   ["bun","chicken","cheese","bun"],      "kitchen", "food", 15),
+    menuItem("Nachos",            ["chips","cheese","jalapenos","salsa"],"kitchen", "food", 10),
+    menuItem("Hot Dog",           ["bun","hotdog","onions","ketchup"],   "kitchen", "food", 10),
+    menuItem("Chili Cheese Fries",["fries","cheese","chili","sauce"],    "kitchen", "food", 15),
+  ];
+
+  // Customer sprites (assets/customers): six outfits, 11 standing poses and one seated pose each.
+  const OUTFITS = ["detroit","orange","green","white","teal","red"];
+
   // ---------- STATE ----------
-  let queue = [];
+  let ledger = null;
+  let tickets = [];          // open tickets (guests at the bar)
   let ticketCounter = 0;
-  let activeOrder = null;
-  let stepIndex = 0;
-  let score = 0;
+  let customerCounter = 0;
+  let arrived = 0;           // guests who have arrived this shift
+  let rushOn = false;
+  let arrivalTimer = null;
+  let activeTicket = null;
+  let activeItem = 0;
+  let drinksMade = 0;
+  let pendingClean = false;
+  let score = 0;             // player tips this shift (funnel score)
   let streak = 0;
   let bestStreak = 0;
-  let served = 0;
   let lives = MAX_LIVES;
-  let patience = 100;
-  let patienceMax = 100;
-  let drainRate = 0;
-  let tickHandle = null;
-  let spawnHandle = null;
   let running = false;
-  let difficultyTimer = 0;
-  let challenge = null;      // active opening/cleaning challenge
+  let challenge = null;
   let challengeAfter = null;
+  let reg = null;            // cash register state
+  let payTicket = null;
+  let railStation = null;
+  let lastTs = null;
+  let lastReason = "";
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
   const startScreen = $("start-screen");
   const gameScreen = $("game-screen");
   const overScreen = $("over-screen");
+  const reportScreen = $("shift-report");
   const scoreVal = $("score-val");
   const streakVal = $("streak-val");
   const livesEl = $("lives");
-  const queueStrip = $("queue-strip");
+  const queueStrip = $("queue-strip");     // ticket board
+  const seatsEl = $("bar-seats");
+  const itemTabs = $("item-tabs");
+  const payBtn = $("pay-btn");
   const tkName = $("tk-name");
   const tkNum = $("tk-num");
   const tkDrink = $("tk-drink");
   const recipeRow = $("recipe-row");
   const patienceFill = $("patience-fill");
   const patiencePct = $("patience-pct");
+  const patienceTitle = $("patience-title");
   const ingredientGrid = $("ingredient-grid");
+  const railLabel = $("rail-label");
   const feedback = $("feedback");
   const comboBanner = $("combo-banner");
   const highScorePill = $("high-score-pill");
-
-  // new elements
   const leaderboardScreen = $("leaderboard-screen");
   const lbList = $("lb-list");
   const radioToggle = $("radio-toggle");
@@ -878,12 +1017,21 @@
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
   }
   let save = loadSave();
-  highScorePill.textContent = "🏆 Best: " + save.highScore;
+  highScorePill.textContent = "🏆 Best: $" + Math.round(save.highScore || 0);
 
-  // ---------- BUILD INGREDIENT RAIL ----------
+  // ---------- HELPERS ----------
+  const now = () => performance.now();
+  const pick = (arr) => arr[Math.floor(Math.random()*arr.length)];
+  const pickMany = (arr, n) => Array.from({length:n}, () => pick(arr));
+  const fmt = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n));
+  const setPhase = (p) => { gameScreen.dataset.phase = p; };
+  const setSheet = (id, show) => $(id).classList.toggle("hidden", !show);
+  const itemIcon = (item) => item.type === "food" ? "🍔" : item.type === "shot" ? "🥃" : "🍹";
+
+  // ---------- RAIL ----------
   function buildRail(items = INGREDIENTS){
     ingredientGrid.innerHTML = "";
-    $("rail-label").textContent = items === FOOD_INGREDIENTS ? "Kitchen" : "Speed Rail";
+    railLabel.textContent = items === FOOD_INGREDIENTS ? "Kitchen" : items === INGREDIENTS ? "Bar Rail" : "Speed Rail";
     items.forEach(ing => {
       const btn = document.createElement("div");
       btn.className = "ingredient-btn";
@@ -893,146 +1041,437 @@
       ingredientGrid.appendChild(btn);
     });
   }
-  buildRail();
 
-  // ---------- QUEUE / ORDER GENERATION ----------
-  // A customer sits or stands at the bar and keeps their own drink count.
-  function newCustomer(){
-    const outfit = OUTFITS[Math.floor(Math.random()*OUTFITS.length)];
+  // Keep the rail on the station of the item being made.
+  function syncRail(){
+    if(challenge) return;
+    const item = activeTicket && activeTicket.items[activeItem];
+    const station = item ? item.station : "bar";
+    if(station !== railStation){
+      railStation = station;
+      buildRail(station === "kitchen" ? FOOD_INGREDIENTS : INGREDIENTS);
+    }
+  }
+
+  // ---------- CUSTOMERS, ORDERS, TICKETS ----------
+  function createCustomer(){
+    customerCounter++;
+    const outfit = pick(OUTFITS);
     const sit = Math.random() < 0.4;
     const pose = String(1 + Math.floor(Math.random()*11)).padStart(2, "0");
     return {
-      name: NAMES[Math.floor(Math.random()*NAMES.length)],
+      id: customerCounter,
       sit,
       sprite: `assets/customers/${outfit}-${sit ? "sit" : "stand" + pose}.webp`,
       drinks: 0
     };
   }
 
-  // Customers who have had too many get food instead of a drink.
-  function makeOrder(customer){
+  function calculateOrderTotal(items){
+    return items.reduce((sum, item) => sum + item.price, 0);
+  }
+
+  // Balanced mix: about a third drink-only, a third food-only, a third both.
+  // Guests who have had too many drinks get food only.
+  function createOrder(customer){
+    const roll = Math.random();
+    let chosen;
+    if(customer.drinks >= DRUNK_AT || (roll >= 0.35 && roll < 0.7)){
+      chosen = pickMany(FOOD_MENU, Math.random() < 0.4 ? 2 : 1);
+    } else if(roll < 0.35){
+      chosen = pickMany(DRINK_MENU, Math.random() < 0.4 ? 2 : 1);
+    } else {
+      chosen = [pick(DRINK_MENU), pick(FOOD_MENU)];
+    }
+    const items = chosen.map(m => ({ ...m, done:false, stepIndex:0 }));
     ticketCounter++;
-    const pool = customer.drinks >= DRUNK_AT ? FOOD_RECIPES : RECIPES;
-    const recipe = pool[Math.floor(Math.random()*pool.length)];
     return {
       id: ticketCounter,
+      num: String(ticketCounter).padStart(3, "0"),
       customer,
-      name: customer.name,
-      recipe,
-      num: String(ticketCounter).padStart(3,"0")
+      items,
+      total: calculateOrderTotal(items)
     };
   }
 
-  function fillQueue(){
-    while(queue.length < QUEUE_VISIBLE){
-      queue.push(makeOrder(newCustomer()));
+  function firstTodo(t){
+    const idx = t.items.findIndex(i => !i.done);
+    return idx < 0 ? 0 : idx;
+  }
+
+  // addTicket: a guest sits down and places an order.
+  function addTicket(){
+    arrivalTimer = null;
+    if(!running || arrived >= SHIFT_CUSTOMERS || tickets.length >= SEATS) return;
+    arrived++;
+    if(arrived > TRAINING_CUSTOMERS) rushOn = true;   // customer 6 starts rush mode
+    openTicket(createCustomer());
+    renderAll();
+  }
+
+  function openTicket(customer){
+    const t = createOrder(customer);
+    t.state = "prep";                 // prep -> ready -> (paid | abandoned)
+    t.timed = rushOn;
+    t.startedAt = now();
+    t.readyAt = null;
+    t.prepLeft = t.timed ? DRINK_SECONDS * t.items.length : Infinity;
+    t.payLeft = null;
+    t.wrongTaps = 0;
+    t.cashErrors = 0;
+    tickets.push(t);
+    if(!activeTicket) switchTicket(t, false);
+    return t;
+  }
+
+  function switchTicket(t, render = true){
+    activeTicket = t;
+    activeItem = firstTodo(t);
+    if(render) renderAll();
+  }
+
+  function removeTicket(t){
+    tickets = tickets.filter(x => x !== t);
+    if(activeTicket === t){
+      activeTicket = tickets[0] || null;
+      activeItem = activeTicket ? firstTodo(activeTicket) : 0;
     }
   }
 
-  function renderQueueStrip(){
-    queueStrip.innerHTML = "";
-    queue.slice(0, QUEUE_VISIBLE).forEach((order, i) => {
-      const chip = document.createElement("div");
-      chip.className = "queue-chip" + (i===0 ? " active" : "");
-      chip.textContent = recipeEmoji(order.recipe.name);
-      queueStrip.appendChild(chip);
-    });
-    renderBar();
-  }
-
-  function recipeEmoji(name){
-    const map = {
-      "Mojito":"🍹","Margarita":"🍸","Whiskey Sour":"🥃","Rum & Coke":"🥤",
-      "Gin Fizz":"🍋","Vodka Soda":"🫧","Tequila Sunrise":"🌅","Daiquiri":"🍓","Burger":"🍔","Fries":"🍟"
-    };
-    return map[name] || "🍹";
-  }
-
-  // ---------- DIFFICULTY ----------
-  // Drink and food orders both get a fixed DRINK_SECONDS timer.
-
-  // ---------- ORDER LIFECYCLE ----------
-  function nextOrder(){
-    fillQueue();
-    activeOrder = queue.shift();
-    stepIndex = 0;
-    patience = 100;
-    drainRate = 100 / DRINK_SECONDS;
-    buildRail(railFor(activeOrder));
-    renderTicket();
-    renderQueueStrip();
-    fillQueue();
-    renderQueueStrip();
-  }
-
-  function renderTicket(){
-    tkName.textContent = activeOrder.name;
-    tkNum.textContent = "#" + activeOrder.num;
-    tkDrink.textContent = activeOrder.recipe.name;
-    recipeRow.innerHTML = "";
-    activeOrder.recipe.steps.forEach((stepId, i) => {
-      const ing = ALL_INGREDIENTS.find(x => x.id === stepId);
-      const span = document.createElement("span");
-      span.className = "recipe-step" + (i < stepIndex ? " done" : (i === stepIndex ? " next" : ""));
-      span.innerHTML = `<span class="num">${i+1}</span><span>${ing.ico} ${ing.name}</span>`;
-      recipeRow.appendChild(span);
-    });
-  }
-
-  // ---------- TAP HANDLING ----------
+  // ---------- PREPARATION ----------
   function handleTap(id, btnEl){
     if(!running) return;
     if(challenge) return handleChallengeTap(id, btnEl);
-    if(!activeOrder) return;
-    const expected = activeOrder.recipe.steps[stepIndex];
+    const t = activeTicket;
+    if(!t || t.state !== "prep") return;
+    const item = t.items[activeItem];
+    if(!item || item.done) return;
+    const expected = item.steps[item.stepIndex];
 
     if(id === expected){
       btnEl.classList.add("flash-good");
-      setTimeout(()=>btnEl.classList.remove("flash-good"), 220);
-      stepIndex++;
-      renderTicket();
-
-      if(stepIndex >= activeOrder.recipe.steps.length){
-        completeOrder();
+      setTimeout(() => btnEl.classList.remove("flash-good"), 220);
+      item.stepIndex++;
+      if(item.stepIndex >= item.steps.length){
+        finishItem(t, activeItem);
+      } else {
+        renderAll();
       }
     } else {
       btnEl.classList.add("flash-bad");
-      setTimeout(()=>btnEl.classList.remove("flash-bad"), 300);
+      setTimeout(() => btnEl.classList.remove("flash-bad"), 300);
+      t.wrongTaps++;
+      ledger.losses.waste += WASTE_COST;
       breakStreak();
-      showFeedback("Wrong Pour", false);
+      showFeedback("Wrong pour · −" + fmt(WASTE_COST) + " waste", false);
+      renderAll();
     }
   }
 
+  function finishItem(t, idx){
+    const item = t.items[idx];
+    item.done = true;
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+
+    if(item.station === "bar"){
+      drinksMade++;
+      t.customer.drinks++;
+      if(drinksMade % CLEAN_EVERY === 0) pendingClean = true;
+      if(drinksMade % MILESTONE_EVERY === 0) showBanner("🎯 " + drinksMade + " drinks up");
+    } else {
+      t.customer.drinks = 0;          // food sobers the guest up
+    }
+
+    const next = t.items.findIndex(i => !i.done);
+    if(next >= 0){
+      activeItem = next;
+      showFeedback(item.name + " up", true);
+    } else {
+      setReady(t);
+    }
+    if(streak > 0 && streak % 3 === 0) showCombo(streak);
+    updateHud();
+    renderAll();
+    maybeStartClean();
+  }
+
+  // Preparation timer stops here; the pickup/payment patience starts.
+  function setReady(t){
+    t.state = "ready";
+    t.readyAt = now();
+    t.prepLeft = null;
+    t.payLeft = t.timed ? PAY_SECONDS : Infinity;
+    showFeedback("Order up · take payment", true);
+  }
+
+  function maybeStartClean(){
+    if(!pendingClean || challenge || !running) return;
+    pendingClean = false;
+    runChallenge("clean", pick(CLEANING_CHALLENGES), () => {
+      setPhase("rush");
+      scheduleArrivals();
+      renderAll();
+      maybeStartClean();
+    });
+  }
+
+  // ---------- PAYMENT ----------
+  function openPaySheet(t){
+    payTicket = t;
+    $("pay-total").textContent = "Total " + fmt(t.total) + " · Guest " + t.customer.id;
+    setSheet("pay-sheet", true);
+  }
+
+  function closePaySheet(){
+    payTicket = null;
+    setSheet("pay-sheet", false);
+  }
+
+  function processCardPayment(t){
+    ledger.cardSales += t.total;
+    finishPayment(t, calculateTip(t), "Card approved");
+  }
+
+  // Tips depend on accuracy, prep speed, pickup wait and payment accuracy.
+  function calculateTip(t){
+    const wrongFactor = t.wrongTaps === 0 ? 1 : Math.max(0, 1 - t.wrongTaps * 0.25);
+    let speedFactor = 1;
+    let waitFactor = 1;
+    if(t.timed){
+      const allowed = DRINK_SECONDS * 1000 * t.items.length;
+      const prep = t.readyAt - t.startedAt;
+      speedFactor = prep <= allowed ? 1 : Math.max(0, 1 - (prep - allowed) / allowed);
+      const waited = (now() - t.readyAt) / 1000;
+      waitFactor = waited <= 10 ? 1 : Math.max(0, 1 - (waited - 10) / PAY_SECONDS);
+    }
+    const payFactor = t.cashErrors === 0 ? 1 : 0.5;
+    const quality = (wrongFactor + speedFactor + waitFactor + payFactor) / 4;
+    let tip = Math.round(t.total * (0.05 + 0.2 * quality));
+    if(quality >= 0.8 && Math.random() < 0.1){
+      tip += pick([10, 15]);          // occasional generous guest
+    }
+    return tip;
+  }
+
+  function finishPayment(t, tip, label){
+    ledger.tips += tip;
+    ledger.served++;
+    score = ledger.tips;
+    removeTicket(t);
+    closePaySheet();
+    showFeedback(label + " · +" + fmt(tip) + " tip", true);
+    maybeReorder(t.customer);
+    if(running){
+      scheduleArrivals();
+      renderAll();
+      checkShiftEnd();
+    }
+  }
+
+  function maybeReorder(customer){
+    if(!running || arrived >= SHIFT_CUSTOMERS || tickets.length >= SEATS) return;
+    if(Math.random() >= REORDER_CHANCE) return;
+    openTicket(customer);
+  }
+
+  // Cash drawer: the customer tenders $100 (or $200 for totals over $100); the player
+  // gives change with $5, $10 and $20 bills. Overpaying change is blocked and logged.
+  function openCashDrawer(t){
+    const tendered = t.total <= 100 ? 100 : 200;
+    reg = { ticket: t, tendered, changeOwed: tendered - t.total, given: 0, bills: [], msg: "" };
+    setSheet("register", true);
+    renderRegister();
+  }
+
+  function addChangeBill(bill){
+    if(!reg) return;
+    const remaining = reg.changeOwed - reg.given;
+    if(bill > remaining){
+      ledger.cashErrors++;
+      ledger.losses.cashErrors += CASH_ERROR_COST;
+      reg.ticket.cashErrors++;
+      reg.msg = `Blocked: a ${fmt(bill)} bill is more than the ${fmt(remaining)} still owed. Logged as a cash error.`;
+      renderRegister();
+      return;
+    }
+    reg.given += bill;
+    reg.bills.push(bill);
+    reg.msg = "";
+    if(reg.given === reg.changeOwed){
+      completeCashPayment();
+    } else {
+      renderRegister();
+    }
+  }
+
+  function undoChangeBill(){
+    if(!reg || reg.bills.length === 0) return;
+    reg.given -= reg.bills.pop();
+    reg.msg = "";
+    renderRegister();
+  }
+
+  function completeCashPayment(){
+    const t = reg.ticket;
+    ledger.cashSales += t.total;
+    ledger.cashTx++;
+    closeRegister();
+    finishPayment(t, calculateTip(t), "Cash paid");
+  }
+
+  function closeRegister(){
+    reg = null;
+    setSheet("register", false);
+  }
+
+  function renderRegister(){
+    if(!reg) return;
+    const remaining = reg.changeOwed - reg.given;
+    $("reg-total").textContent = fmt(reg.ticket.total);
+    $("reg-tendered").textContent = fmt(reg.tendered);
+    $("reg-owed").textContent = fmt(reg.changeOwed);
+    $("reg-left").textContent = fmt(remaining);
+    $("reg-msg").textContent = reg.msg || (remaining === 0 ? "" : "Tap bills to give change.");
+  }
+
+  // ---------- ABANDONED TICKETS ----------
+  function abandonTicket(t, kind){
+    if(!tickets.includes(t)) return;
+    if(reg && reg.ticket === t) closeRegister();
+    if(payTicket === t) closePaySheet();
+    if(kind === "walkaway"){
+      ledger.walkaways++;
+      ledger.lostSales.walkaway += t.total;
+    } else {
+      ledger.unpaid++;
+      ledger.lostSales.unpaid += t.total;
+    }
+    removeTicket(t);
+    breakStreak();
+    showFeedback(kind === "walkaway" ? "Guest walked out" : "Unpaid ticket", false);
+    loseLife();
+    if(running){
+      scheduleArrivals();
+      renderAll();
+      checkShiftEnd();
+    }
+  }
+
+  // ---------- ARRIVALS AND SHIFT END ----------
+  function scheduleArrivals(){
+    if(!running || arrivalTimer) return;
+    if(arrived >= SHIFT_CUSTOMERS || tickets.length >= SEATS) return;
+    arrivalTimer = setTimeout(addTicket, rushOn ? 3500 : 1500);
+  }
+
+  function checkShiftEnd(){
+    if(running && arrived >= SHIFT_CUSTOMERS && tickets.length === 0){
+      endShift("Last guest settled. Closing time.");
+    }
+  }
+
+  function calculateShiftFinancials(){
+    const gross = ledger.cashSales + ledger.cardSales;
+    const waste = ledger.losses.waste;
+    const cashErrors = ledger.losses.cashErrors;
+    const netRevenue = gross - waste - cashErrors - SHIFT_EXPENSES;
+    const lostSales = ledger.lostSales.unpaid + ledger.lostSales.walkaway;
+    return {
+      cash: ledger.cashSales,
+      card: ledger.cardSales,
+      gross,
+      tips: ledger.tips,
+      unpaid: ledger.lostSales.unpaid,
+      walkaway: ledger.lostSales.walkaway,
+      lostSales,
+      waste,
+      cashErrors,
+      totalLosses: lostSales + waste + cashErrors,
+      expenses: SHIFT_EXPENSES,
+      netRevenue,
+      shortage: cashErrors,
+      accuracy: ledger.cashTx + ledger.cashErrors > 0
+        ? Math.round(100 * ledger.cashTx / (ledger.cashTx + ledger.cashErrors))
+        : null,
+      served: ledger.served,
+      walkaways: ledger.walkaways,
+      unpaidCount: ledger.unpaid
+    };
+  }
+
+  function row(label, value, cls = ""){
+    return `<div class="rep-row ${cls}"><span>${label}</span><span>${value}</span></div>`;
+  }
+
+  function endShift(reason){
+    if(!running) return;
+    running = false;
+    challenge = null;
+    challengeAfter = null;
+    if(arrivalTimer){ clearTimeout(arrivalTimer); arrivalTimer = null; }
+    closeRegister();
+    closePaySheet();
+    lastReason = reason;
+    const f = calculateShiftFinancials();
+    $("report-reason").textContent = reason;
+    $("report-body").innerHTML = [
+      `<div class="rep-section">Revenue</div>`,
+      row("Cash sales", fmt(f.cash)),
+      row("Card sales", fmt(f.card)),
+      row("Total collected sales", fmt(f.gross), "total"),
+      `<div class="rep-section">Player earnings</div>`,
+      row("Tips earned", fmt(f.tips), "total"),
+      `<div class="rep-section">Losses</div>`,
+      row("Unpaid tickets (not collected)", fmt(f.unpaid)),
+      row("Customer walkaways (not collected)", fmt(f.walkaway)),
+      row("Cash errors", fmt(f.cashErrors)),
+      row("Wasted ingredients", fmt(f.waste)),
+      row("Total losses", fmt(f.totalLosses)),
+      `<div class="rep-section">Shift results</div>`,
+      row("Gross sales", fmt(f.gross)),
+      row("Total tips (player, not revenue)", fmt(f.tips)),
+      row("Total losses deducted from revenue", fmt(f.cashErrors + f.waste)),
+      row("Operating expenses", fmt(f.expenses)),
+      row("Net bar revenue", fmt(f.netRevenue), "total"),
+      row("Player earnings", fmt(f.tips), "total"),
+      row("Outstanding shortage", fmt(f.shortage)),
+      row("Cash accuracy", f.accuracy === null ? "No cash sales" : f.accuracy + "%"),
+      row("Tickets paid", f.served),
+    ].join("");
+    gameScreen.classList.add("hidden");
+    reportScreen.classList.remove("hidden");
+    stopRadio();
+  }
+
+  // ---------- HUD AND LIVES ----------
   function breakStreak(){
     streak = 0;
     updateHud();
   }
 
-  function completeOrder(){
-    if(activeOrder.recipe.kind === "food"){ completeFood(); return; }
-    const customer = activeOrder.customer;
-    customer.drinks++;
-    if(Math.random() < REORDER_CHANCE){
-      queue.splice(Math.floor(Math.random()*(queue.length+1)), 0, makeOrder(customer));
+  function updateHud(){
+    scoreVal.textContent = fmt(ledger ? ledger.tips : 0);
+    streakVal.textContent = "🔥" + streak;
+    renderLives();
+  }
+
+  function renderLives(){
+    livesEl.innerHTML = "";
+    for(let i = 0; i < MAX_LIVES; i++){
+      const span = document.createElement("span");
+      span.className = "life-icon" + (i < (MAX_LIVES - lives) ? " lost" : "");
+      span.textContent = "🍸";
+      livesEl.appendChild(span);
     }
-    served++;
-    streak++;
-    bestStreak = Math.max(bestStreak, streak);
-    const multiplier = 1 + Math.floor(streak/3)*0.5;
-    const base = 8 + activeOrder.recipe.steps.length * 3;
-    const tip = Math.round(base * multiplier);
-    score += tip;
+  }
+
+  // Walkaways, unpaid tickets and failed challenges all cost a life.
+  function loseLife(){
+    lives--;
+    breakStreak();
     updateHud();
-    showFeedback("+$" + tip + (multiplier>1 ? " ×"+multiplier.toFixed(1) : ""), true);
-    if(streak > 0 && streak % 3 === 0){
-      showCombo(streak);
-    }
-    if(served % MILESTONE_EVERY === 0){
-      score += MILESTONE_BONUS;
-      updateHud();
-      showBanner("🎯 " + served + " served — +$" + MILESTONE_BONUS + " milestone");
-    }
-    advance();
+    if(lives <= 0) endShift("Out of lives. The bar is closed for the night.");
   }
 
   function showFeedback(text, good){
@@ -1047,71 +1486,169 @@
   function showCombo(n){
     comboBanner.textContent = "🔥 " + n + " STREAK — TIPS UP!";
     comboBanner.classList.add("show");
-    setTimeout(()=> comboBanner.classList.remove("show"), 1100);
-  }
-
-  function railFor(order){
-    return order && order.recipe.kind === "food" ? FOOD_INGREDIENTS : INGREDIENTS;
-  }
-
-  // Seated customers: the one being served first, then the line.
-  function renderBar(){
-    const scene = $("bar-seats");
-    scene.innerHTML = "";
-    const line = [activeOrder].concat(queue).filter(Boolean).slice(0, SEATS);
-    line.forEach((order, i) => {
-      const c = order.customer;
-      const drunk = c.drinks >= DRUNK_AT;
-      const seat = document.createElement("div");
-      seat.className = "seat" + (c.sit ? " sit" : "") + (i === 0 ? " active" : "");
-      const img = document.createElement("img");
-      img.src = c.sprite;
-      img.alt = c.name;
-      const tag = document.createElement("span");
-      tag.className = "seat-tag" + (drunk ? " drunk" : "");
-      tag.textContent = c.name + (drunk ? " 🥴" : "");
-      seat.appendChild(img);
-      seat.appendChild(tag);
-      scene.appendChild(seat);
-    });
-  }
-
-  // Food sobers the customer up; food does not count toward streak or milestones.
-  function completeFood(){
-    activeOrder.customer.drinks = 0;
-    score += FOOD_TIP;
-    updateHud();
-    showFeedback("+$" + FOOD_TIP + " food", true);
-    nextOrder();
+    setTimeout(() => comboBanner.classList.remove("show"), 1100);
   }
 
   function showBanner(text){
     comboBanner.textContent = text;
     comboBanner.classList.add("show");
-    setTimeout(()=> comboBanner.classList.remove("show"), 1300);
+    setTimeout(() => comboBanner.classList.remove("show"), 1300);
   }
 
-  function setPhase(p){ gameScreen.dataset.phase = p; }
+  // ---------- RENDERING ----------
+  function renderAll(){
+    renderBoard();
+    renderBar();
+    renderItemTabs();
+    renderTicketPanel();
+    syncRail();
+    updateHud();
+    updatePatienceBar();
+  }
 
-  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  // Ticket board: every open ticket with prep status and total.
+  function renderBoard(){
+    queueStrip.innerHTML = "";
+    tickets.forEach(t => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "tk-card" + (t === activeTicket ? " active" : "") + (t.state === "ready" ? " ready" : "");
+      const done = t.items.filter(i => i.done).length;
+      const status = t.state === "ready" ? "Ready · pay" : `Prep ${done}/${t.items.length}`;
+      const id = document.createElement("span"); id.className = "tk-card-id"; id.textContent = "#" + t.num;
+      const st = document.createElement("span"); st.className = "tk-card-status"; st.textContent = status;
+      const tot = document.createElement("span"); tot.className = "tk-card-total"; tot.textContent = fmt(t.total);
+      card.append(id, st, tot);
+      card.addEventListener("click", () => switchTicket(t));
+      queueStrip.appendChild(card);
+    });
+  }
 
-  // Between drinks: every CLEAN_EVERY served, run a cleaning challenge first.
-  function advance(){
-    if(served % CLEAN_EVERY === 0){
-      runChallenge("clean", pick(CLEANING_CHALLENGES), () => { setPhase("rush"); nextOrder(); });
+  // Bar seats: one seat per guest with an open ticket.
+  function renderBar(){
+    seatsEl.innerHTML = "";
+    tickets.forEach(t => {
+      const c = t.customer;
+      const drunk = c.drinks >= DRUNK_AT;
+      const seat = document.createElement("div");
+      seat.className = "seat" + (c.sit ? " sit" : "") + (t === activeTicket ? " active" : "");
+      const img = document.createElement("img");
+      img.src = c.sprite;
+      img.alt = "Guest " + c.id;
+      const tag = document.createElement("span");
+      tag.className = "seat-tag" + (drunk ? " drunk" : "");
+      tag.textContent = "Guest " + c.id + (drunk ? " 🥴" : "") + (t.state === "ready" ? " ✓" : "");
+      seat.append(img, tag);
+      seat.addEventListener("click", () => switchTicket(t));
+      seatsEl.appendChild(seat);
+    });
+  }
+
+  // Items on the active ticket: tap to work on any item in any order.
+  function renderItemTabs(){
+    itemTabs.innerHTML = "";
+    if(!activeTicket) return;
+    activeTicket.items.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "item-tab" + (i === activeItem ? " active" : "") + (item.done ? " done" : "");
+      b.textContent = `${itemIcon(item)} ${item.name} · ${fmt(item.price)}${item.done ? " ✓" : ""}`;
+      b.addEventListener("click", () => {
+        if(item.done || challenge) return;
+        activeItem = i;
+        renderAll();
+      });
+      itemTabs.appendChild(b);
+    });
+  }
+
+  function renderRecipeRow(ids, idx){
+    recipeRow.innerHTML = "";
+    ids.forEach((sid, i) => {
+      const ing = ALL_INGREDIENTS.find(x => x.id === sid);
+      const span = document.createElement("span");
+      span.className = "recipe-step" + (i < idx ? " done" : (i === idx ? " next" : ""));
+      span.innerHTML = `<span class="num">${i+1}</span><span>${ing.ico} ${ing.name}</span>`;
+      recipeRow.appendChild(span);
+    });
+  }
+
+  function renderTicketPanel(){
+    if(challenge){ renderChallenge(); return; }
+    const t = activeTicket;
+    if(!t){
+      tkName.textContent = "Bar is quiet";
+      tkNum.textContent = "";
+      tkDrink.textContent = "Waiting for the next guest";
+      recipeRow.innerHTML = "";
+      payBtn.style.display = "none";
+      return;
+    }
+    tkName.textContent = "Guest " + t.customer.id;
+    tkNum.textContent = "#" + t.num + " · " + fmt(t.total);
+    if(t.state === "ready"){
+      tkDrink.textContent = "Order up. Take payment.";
+      recipeRow.innerHTML = "";
+      payBtn.style.display = "";
+      payBtn.textContent = "Take payment · " + fmt(t.total);
     } else {
-      nextOrder();
+      const item = t.items[activeItem];
+      payBtn.style.display = "none";
+      tkDrink.textContent = itemIcon(item) + " " + item.name + " · " + fmt(item.price);
+      renderRecipeRow(item.steps, item.stepIndex);
     }
   }
 
-  // Timed, ordered challenge. Patience bar doubles as the countdown.
+  // Patience: prep timer while making items, separate pickup timer once ready.
+  // Training guests have no timers.
+  function updatePatienceBar(){
+    let pct = null;
+    let title = "No timer";
+    if(challenge){
+      if(challenge.timed){
+        pct = challenge.left / challenge.total * 100;
+        title = "Clean-up";
+      } else {
+        title = "Training";
+      }
+    } else if(activeTicket && activeTicket.timed){
+      if(activeTicket.state === "prep"){
+        pct = activeTicket.prepLeft / (DRINK_SECONDS * activeTicket.items.length) * 100;
+        title = "Prep";
+      } else {
+        pct = activeTicket.payLeft / PAY_SECONDS * 100;
+        title = "Pickup";
+      }
+    }
+    patienceTitle.textContent = title;
+    if(pct === null){
+      patienceFill.style.width = "100%";
+      patienceFill.classList.remove("warn", "danger");
+      patiencePct.textContent = "—";
+      return;
+    }
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    patienceFill.style.width = clamped + "%";
+    patiencePct.textContent = clamped + "%";
+    patienceFill.classList.toggle("warn", clamped <= 50 && clamped > 25);
+    patienceFill.classList.toggle("danger", clamped <= 25);
+  }
+
+  // ---------- CHALLENGES (opening and cleaning) ----------
   function runChallenge(kind, data, after){
-    challenge = { kind, title: data.title, steps: data.steps, index: 0 };
+    challenge = {
+      kind,
+      title: data.title,
+      steps: data.steps,
+      index: 0,
+      timed: rushOn && kind !== "open",
+      left: data.seconds,
+      total: data.seconds
+    };
     challengeAfter = after;
     setPhase(kind);
     buildRail(data.steps);
-    patience = 100;
-    drainRate = 100 / data.seconds;
+    railStation = null;
     renderChallenge();
     updatePatienceBar();
   }
@@ -1121,8 +1658,9 @@
     tkName.textContent = c.title;
     tkNum.textContent = c.kind === "open" ? "OPEN" : "CLEAN";
     tkDrink.textContent = c.index < c.steps.length
-      ? "Step " + (c.index+1) + " of " + c.steps.length
+      ? "Step " + (c.index + 1) + " of " + c.steps.length
       : "Done";
+    payBtn.style.display = "none";
     renderStepRow(c.steps, c.index);
   }
 
@@ -1141,13 +1679,13 @@
     const expected = challenge.steps[challenge.index];
     if(id === expected.id){
       btnEl.classList.add("flash-good");
-      setTimeout(()=>btnEl.classList.remove("flash-good"), 220);
+      setTimeout(() => btnEl.classList.remove("flash-good"), 220);
       challenge.index++;
       renderChallenge();
       if(challenge.index >= challenge.steps.length) finishChallenge(true);
     } else {
       btnEl.classList.add("flash-bad");
-      setTimeout(()=>btnEl.classList.remove("flash-bad"), 300);
+      setTimeout(() => btnEl.classList.remove("flash-bad"), 300);
       finishChallenge(false);
     }
   }
@@ -1157,7 +1695,8 @@
     const kind = challenge.kind;
     challenge = null;
     challengeAfter = null;
-    buildRail(railFor(activeOrder));
+    railStation = null;
+    renderAll();
     if(passed){
       showFeedback(kind === "open" ? "Bar's ready" : "Station clean", true);
       after();
@@ -1168,60 +1707,30 @@
     }
   }
 
-  // Failed challenges and walk-outs both cost a life.
-  function loseLife(){
-    lives--;
-    breakStreak();
-    updateHud();
-    if(lives <= 0) endGame();
-  }
-
-  function updateHud(){
-    scoreVal.textContent = score;
-    streakVal.textContent = "🔥" + streak;
-    renderLives();
-  }
-
-  function renderLives(){
-    livesEl.innerHTML = "";
-    for(let i=0;i<MAX_LIVES;i++){
-      const span = document.createElement("span");
-      span.className = "life-icon" + (i < (MAX_LIVES-lives) ? " lost" : "");
-      span.textContent = "🍸";
-      livesEl.appendChild(span);
-    }
-  }
-
-  // ---------- WALKOUT ----------
-  function walkOut(){
-    showFeedback(activeOrder.name + " Walked", false);
-    loseLife();
-    if(running) nextOrder();
-  }
-
   // ---------- GAME LOOP ----------
   function tick(dt){
     if(!running) return;
-    patience -= drainRate * dt;
-    if(patience <= 0){
-      patience = 0;
-      updatePatienceBar();
-      if(challenge){ finishChallenge(false); return; }
-      walkOut();
-      return;
+    if(challenge && challenge.timed){
+      challenge.left -= dt;
+      if(challenge.left <= 0){
+        finishChallenge(false);
+        return;
+      }
     }
-    updatePatienceBar();
+    for(const t of tickets.slice()){
+      if(!running) return;
+      if(!t.timed || !tickets.includes(t)) continue;
+      if(t.state === "prep"){
+        t.prepLeft -= dt;
+        if(t.prepLeft <= 0) abandonTicket(t, "walkaway");
+      } else if(t.state === "ready"){
+        t.payLeft -= dt;
+        if(t.payLeft <= 0) abandonTicket(t, "unpaid");
+      }
+    }
+    if(running) updatePatienceBar();
   }
 
-  function updatePatienceBar(){
-    const pct = Math.max(0, Math.round(patience));
-    patienceFill.style.width = pct + "%";
-    patiencePct.textContent = pct + "%";
-    patienceFill.classList.toggle("warn", pct <= 50 && pct > 25);
-    patienceFill.classList.toggle("danger", pct <= 25);
-  }
-
-  let lastTs = null;
   function loop(ts){
     if(!running) return;
     if(lastTs === null) lastTs = ts;
@@ -1233,39 +1742,64 @@
 
   // ---------- START / END ----------
   function startGame(){
-    queue = [];
+    if(arrivalTimer){ clearTimeout(arrivalTimer); arrivalTimer = null; }
+    ledger = {
+      cashSales: 0, cardSales: 0, tips: 0, served: 0,
+      walkaways: 0, unpaid: 0,
+      cashTx: 0, cashErrors: 0,
+      losses: { waste: 0, cashErrors: 0 },
+      lostSales: { unpaid: 0, walkaway: 0 }
+    };
+    tickets = [];
     ticketCounter = 0;
-    score = 0; streak = 0; bestStreak = 0; served = 0; lives = MAX_LIVES;
-    lastTs = null;
+    customerCounter = 0;
+    arrived = 0;
+    rushOn = false;
+    drinksMade = 0;
+    pendingClean = false;
+    activeTicket = null;
+    activeItem = 0;
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    lives = MAX_LIVES;
     running = true;
-    updateHud();
+    lastTs = null;
     challenge = null;
     challengeAfter = null;
-    activeOrder = null;
-    fillQueue();
-    renderQueueStrip();
-    runChallenge("open", pick(OPENING_CHALLENGES), () => { setPhase("rush"); nextOrder(); });
+    reg = null;
+    payTicket = null;
+    railStation = null;
+    closeRegister();
+    closePaySheet();
+
     startScreen.classList.add("hidden");
     overScreen.classList.add("hidden");
     leaderboardScreen.classList.add("hidden");
+    reportScreen.classList.add("hidden");
     gameScreen.classList.remove("hidden");
     startRadio();
     requestAnimationFrame(loop);
+
+    runChallenge("open", pick(OPENING_CHALLENGES), () => {
+      setPhase("rush");
+      scheduleArrivals();
+      renderAll();
+    });
+    renderAll();
   }
 
   function endGame(){
     running = false;
-    challenge = null;
-    challengeAfter = null;
     const isNewHigh = score > save.highScore;
     save.highScore = Math.max(save.highScore, score);
     save.bestStreak = Math.max(save.bestStreak, bestStreak);
     saveSave(save);
-    highScorePill.textContent = "🏆 Best: " + save.highScore;
+    highScorePill.textContent = "🏆 Best: $" + Math.round(save.highScore);
 
-    $("final-score").textContent = score;
+    $("final-score").textContent = fmt(score);
     $("final-streak").textContent = bestStreak;
-    $("final-served").textContent = served;
+    $("final-served").textContent = ledger.served;
     $("final-score-box").classList.toggle("new-high", isNewHigh);
     $("hidden-score").value = score;
     $("hidden-streak").value = bestStreak;
@@ -1282,7 +1816,7 @@
       overCopy.textContent = "Tonight's rush is in the books — and it's your best yet.";
     } else {
       overTitle.textContent = "Bar's Closed";
-      overCopy.textContent = "Three lives lost to walk-outs and missed challenges. The night's done.";
+      overCopy.textContent = lastReason;
     }
 
     let tier;
@@ -1315,11 +1849,12 @@
     $("submit-btn").textContent = "Book Mack Magic";
 
     stopRadio();
+    reportScreen.classList.add("hidden");
     gameScreen.classList.add("hidden");
     overScreen.classList.remove("hidden");
   }
 
-  // ---------- RADIO (STV Fit live channel) ----------
+  // ---------- JUKEBOX (MACKINTHEDARK stream) ----------
   let radioLoaded = false;
   let radioVisible = false;
 
@@ -1341,11 +1876,11 @@
 
   function startRadio(){
     loadRadio();
-    setRadioVisible(false); // load it small/hidden first; player needs a tap to start audio anyway
+    setRadioVisible(false);
   }
 
   function stopRadio(){
-    // Tear the iframe down so audio actually stops rather than playing in the background
+    // Remove the audio element so playback actually stops
     radioFrameWrap.innerHTML = "";
     radioFrameWrap.className = "";
     radioLoaded = false;
@@ -1358,13 +1893,6 @@
     radioToggle.textContent = visible ? "✕" : "📻";
   }
 
-  // Cross-origin note: the STV Fit player lives on a different origin
-  // (GitHub Pages), so this page can't reach into its <audio> element to
-  // mute/play it directly — that's a browser security boundary, not a bug.
-  // Tapping the radio icon expands the actual station player so the listener
-  // can use its own play/volume controls. If a raw stream URL becomes
-  // available later, swap this for a same-origin <audio> tag for true
-  // programmatic autoplay/volume control.
   radioToggle.addEventListener("click", () => {
     loadRadio();
     setRadioVisible(!radioVisible);
@@ -1383,7 +1911,7 @@
       player_name: playerName,
       score: score,
       best_streak: bestStreak,
-      served: served
+      served: ledger.served
     };
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${LEADERBOARD_TABLE}`, {
       method: "POST",
@@ -1451,6 +1979,7 @@
     startScreen.classList.add("hidden");
     gameScreen.classList.add("hidden");
     overScreen.classList.add("hidden");
+    reportScreen.classList.add("hidden");
     leaderboardScreen.classList.remove("hidden");
     fetchLeaderboard();
   }
@@ -1464,7 +1993,7 @@
 
   // ---------- SHARE ----------
   $("share-score-btn").addEventListener("click", () => {
-    const text = `I hit ${score} tips at Mack Magic Rush 🍸 — ${bestStreak}🔥 streak. Think you can beat it?`;
+    const text = `I cleared ${fmt(score)} in tips at Mack Magic Rush 🍸 — ${bestStreak}🔥 streak. Think you can beat it?`;
     if(navigator.share){
       navigator.share({ text, url: location.href }).catch(()=>{});
     } else if(navigator.clipboard){
@@ -1527,6 +2056,27 @@
   // ---------- BUTTONS ----------
   $("start-btn").addEventListener("click", startGame);
   $("retry-btn").addEventListener("click", startGame);
+  payBtn.addEventListener("click", () => {
+    if(activeTicket && activeTicket.state === "ready") openPaySheet(activeTicket);
+  });
+  $("pay-card-btn").addEventListener("click", () => {
+    if(payTicket) processCardPayment(payTicket);
+  });
+  $("pay-cash-btn").addEventListener("click", () => {
+    const t = payTicket;
+    closePaySheet();
+    if(t) openCashDrawer(t);
+  });
+  $("pay-close-btn").addEventListener("click", closePaySheet);
+  document.querySelectorAll(".bill").forEach(btn => {
+    btn.addEventListener("click", () => addChangeBill(Number(btn.dataset.bill)));
+  });
+  $("reg-undo-btn").addEventListener("click", undoChangeBill);
+  $("reg-back-btn").addEventListener("click", () => {
+    closeRegister();   // ticket stays open and unpaid
+    renderAll();
+  });
+  $("report-continue").addEventListener("click", endGame);
 
 })();
 </script>
