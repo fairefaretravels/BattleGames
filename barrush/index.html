@@ -120,6 +120,7 @@
   #radio-frame-wrap.open{
     width:240px; height:170px; opacity:1; pointer-events:auto;
   }
+  #radio-frame-wrap audio{ width:220px; margin:12px 10px; display:block; }
   #radio-frame-wrap iframe{ width:240px; height:170px; border:0; display:block; border-radius:14px; }
 
   /* ============ GAME HUD ============ */
@@ -364,6 +365,164 @@
   .form-error{ color:var(--cherry); font-size:0.72rem; margin-top:8px; display:none; }
 
   ::selection{ background:var(--mint); color:#06281d; }
+  /* ===== SHIFT CHALLENGES ===== */
+
+  #start-screen {
+    overflow-y: auto;
+    justify-content: safe center;
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+
+  #game-screen {
+    background:
+      radial-gradient(circle at 50% 5%, rgba(255,200,87,.13), transparent 35%),
+      radial-gradient(circle at 5% 75%, rgba(45,230,168,.09), transparent 35%),
+      var(--bg);
+  }
+
+  #hud {
+    border-bottom-color: rgba(255,200,87,.25);
+  }
+
+  #queue-strip {
+    padding-right: 110px;
+  }
+
+  #radio-widget {
+    top: 69px;
+  }
+
+  #radio-frame-wrap {
+    top: 110px;
+  }
+
+  #stage {
+    overflow-y: auto;
+    gap: 8px;
+  }
+
+  #shift-banner {
+    width: 100%;
+    max-width: 300px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: linear-gradient(110deg, #262039, #18382f);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #shift-banner strong {
+    color: var(--mint);
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  #shift-banner span {
+    color: var(--cream);
+    font-size: .68rem;
+    text-align: right;
+  }
+
+  #ticket {
+    transform: rotate(-1deg);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  #game-screen[data-phase="rush"] #ticket {
+    box-shadow: 0 10px 35px rgba(255,200,87,.18);
+  }
+
+  #game-screen[data-phase="clean"] #ticket {
+    box-shadow: 0 10px 35px rgba(45,230,168,.2);
+  }
+
+  #game-screen[data-phase="open"] #ticket {
+    box-shadow: 0 10px 35px rgba(125,150,255,.2);
+  }
+
+  .patience-wrap {
+    margin-top: 0;
+  }
+
+  .ingredient-btn {
+    aspect-ratio: auto;
+    min-height: 54px;
+    height: clamp(54px, 9vh, 74px);
+    color: var(--cream);
+    font-family: inherit;
+  }
+
+  .ingredient-btn:hover {
+    border-color: var(--gold);
+  }
+
+  .ingredient-btn:focus-visible,
+  .btn:focus-visible,
+  .btn-link:focus-visible,
+  #radio-toggle:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  #feedback {
+    max-width: 95%;
+    font-size: clamp(.95rem, 4vw, 1.6rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+
+  /* ===== JUKEBOX + BAR SCENE ===== */
+  #radio-widget{
+    position:relative; top:auto; right:auto; z-index:7;
+    margin:10px 12px 0; border-radius:14px; justify-content:space-between;
+    padding:8px 10px 8px 14px;
+  }
+  #radio-widget .rw-label{ font-weight:700; color:var(--cream); }
+  #radio-frame-wrap{ top:112px; right:12px; }
+  #queue-strip{ padding-right:12px; }
+  .jb-empty{ padding:12px; font-size:.7rem; color:var(--cream-dim); text-align:center; }
+
+  #bar-scene{
+    position:relative; width:100%; max-width:340px; height:190px; flex-shrink:0;
+    border-radius:14px; overflow:hidden; border:1px solid var(--line);
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,62,160,.18), transparent 60%),
+      linear-gradient(180deg,#1b1530 0%,#120e22 65%,#0b0816 100%);
+  }
+  #bartender{
+    position:absolute; right:14px; bottom:34px; width:72px; height:112px; z-index:1;
+  }
+  #bartender svg{ width:100%; height:100%; display:block; }
+  .bar-seats{
+    position:absolute; left:8px; right:88px; bottom:36px; z-index:2;
+    display:flex; align-items:flex-end; justify-content:space-around;
+  }
+  .seat{ display:flex; flex-direction:column; align-items:center; min-width:0; transition:transform .2s ease; }
+  .seat img{ height:118px; width:auto; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+  .seat.sit img{ height:84px; }
+  .seat.active{ transform:translateY(-6px); }
+  .seat.active img{ filter:drop-shadow(0 0 8px var(--gold)) drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+  .seat-tag{
+    margin-top:2px; font-size:.5rem; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--cream); background:rgba(0,0,0,.6); border-radius:999px; padding:2px 6px; white-space:nowrap;
+  }
+  .seat-tag.drunk{ color:var(--gold); }
+  .bar-counter{
+    position:absolute; left:0; right:0; bottom:0; height:40px; z-index:3;
+    background:linear-gradient(180deg,#3a2a52,#22173a);
+    border-top:2px solid var(--mint); box-shadow:0 -4px 14px rgba(45,230,168,.25);
+  }
 </style>
 </head>
 <body>
@@ -373,13 +532,28 @@
   <div id="start-screen" class="screen">
     <div class="glass-icon">🍹</div>
     <h1>Bartender<br><span>Rush</span></h1>
-    <p class="start-sub">The rail's full and the rush is on. Tap ingredients in the right order before patience runs out.</p>
+    <p class="start-sub">
+      Open strong, handle the rush, and keep your station sparkling.
+      Can you survive the shift?
+    </p>
 
     <div class="rule-card">
-      <div class="rule-row"><span class="ico">🧾</span><span><b>Read the ticket.</b> Each order lists steps in sequence — pour them in that exact order.</span></div>
-      <div class="rule-row"><span class="ico">⏳</span><span><b>Watch the bar.</b> Patience drains while they wait. Empty bar = walk-out.</span></div>
-      <div class="rule-row"><span class="ico">🔥</span><span><b>Chain streaks.</b> Consecutive correct pours multiply your tips. One miss resets it.</span></div>
-      <div class="rule-row"><span class="ico">🚪</span><span><b>Three walk-outs</b> and the bar closes for the night.</span></div>
+      <div class="rule-row">
+        <span class="ico">🔑</span>
+        <span><b>Opening duty:</b> Complete your setup checklist before time runs out.</span>
+      </div>
+      <div class="rule-row">
+        <span class="ico">🍹</span>
+        <span><b>Rush:</b> Follow each ticket in order and build a tip streak.</span>
+      </div>
+      <div class="rule-row">
+        <span class="ico">🧽</span>
+        <span><b>Clean as you go:</b> Tackle a cleaning challenge after every four drinks.</span>
+      </div>
+      <div class="rule-row">
+        <span class="ico">⏳</span>
+        <span><b>Beat the clock:</b> Failed challenges and walk-outs cost a life. Three and your shift ends.</span>
+      </div>
     </div>
 
     <div class="high-score-pill" id="high-score-pill">🏆 Best: 0</div>
@@ -403,8 +577,8 @@
   <!-- GAME SCREEN -->
   <div id="game-screen" class="screen hidden">
     <div id="radio-widget">
-      <span class="rw-label"><span class="rw-dot"></span>STV Fit</span>
-      <button id="radio-toggle" aria-label="Open STV Fit live radio player">📻</button>
+      <span class="rw-label"><span class="rw-dot"></span>Mackinthedark Jukebox</span>
+      <button id="radio-toggle" aria-label="Open the Mackinthedark jukebox">📻</button>
     </div>
     <div id="radio-frame-wrap"></div>
     <div id="hud">
@@ -425,6 +599,20 @@
     <div id="queue-strip"></div>
 
     <div id="stage">
+      <div id="bar-scene">
+        <div id="bar-seats" class="bar-seats"></div>
+        <div id="bartender" aria-hidden="true">
+          <svg viewBox="0 0 60 110">
+            <path d="M10 110 L10 84 Q30 76 50 84 L50 110 Z" fill="#050505" stroke="#2de6a8" stroke-width="1"/>
+            <path d="M14 38 Q30 30 46 38 L50 84 Q30 78 10 84 Z" fill="#050505" stroke="#2de6a8" stroke-width="1.2"/>
+            <path d="M15 40 L5 72 L11 74 L21 46 Z" fill="#050505" stroke="#2de6a8" stroke-width="1"/>
+            <path d="M45 40 L55 72 L49 74 L39 46 Z" fill="#050505" stroke="#2de6a8" stroke-width="1"/>
+            <circle cx="30" cy="20" r="11" fill="#050505" stroke="#2de6a8" stroke-width="1.2"/>
+            <path d="M18 17 Q30 4 42 17 L42 13 Q30 2 18 13 Z" fill="#000" stroke="#2de6a8" stroke-width=".8"/>
+          </svg>
+        </div>
+        <div class="bar-counter"></div>
+      </div>
       <div id="combo-banner"></div>
       <div id="ticket">
         <div class="ticket-head">
@@ -455,7 +643,7 @@
     <div id="over-inner">
       <span class="over-eyebrow">Last Call</span>
       <h1 id="over-title" class="display">Bar's Closed</h1>
-      <p id="over-copy">Three walk-outs and the night's done.</p>
+      <p id="over-copy">Three lives lost to walk-outs and missed challenges. The night's done.</p>
 
       <div class="stat-row">
         <div class="stat-box gold" id="final-score-box"><span class="v" id="final-score">0</span><span class="l">Total Tips</span></div>
@@ -524,6 +712,9 @@
   const STORAGE_KEY = "mackmagic_bartender_rush";
   const MAX_LIVES = 3;
   const QUEUE_VISIBLE = 5;
+  const CLEAN_EVERY = 4;        // cleaning challenge after every 4 drinks
+  const MILESTONE_EVERY = 5;    // rush milestone every 5 drinks
+  const MILESTONE_BONUS = 25;
 
   // Supabase — anon public REST, no backend code.
   // Fill these in from Project Settings > API after running supabase-setup.sql
@@ -533,7 +724,16 @@
   const LEADERBOARD_LIMIT = 10;
 
   // Radio — STV Fit channel, embedded live player
-  const RADIO_EMBED_URL = "https://fairefaretravels.github.io/stvradiomeltdown-fit/";
+  // Jukebox: paste the MACKINTHEDARK station embed URL here.
+  const JUKEBOX_STREAM_URL = "https://listen.streamaudio.co/proxy/mackinthedark/stream";
+  const JUKEBOX_TITLE = "Mackinthedark jukebox";
+
+  const DRINK_SECONDS = 20;    // each drink must be made within this
+  const DRUNK_AT = 3;          // drinks before a customer gets food instead
+  const REORDER_CHANCE = 0.7;  // chance a served customer orders again
+  const FOOD_TIP = 10;
+  const SEATS = 4;
+  const OUTFITS = ["detroit","orange","green","white","teal","red"];
 
   const INGREDIENTS = [
     { id:"rum",    name:"Rum",    ico:"🥃" },
@@ -561,7 +761,65 @@
     { name:"Daiquiri",      steps:["rum","lime","sugar","shake"] },
   ];
 
+  const FOOD_INGREDIENTS = [
+    { id:"bun",     name:"Bun",     ico:"🍞" },
+    { id:"patty",   name:"Patty",   ico:"🥩" },
+    { id:"cheese",  name:"Cheese",  ico:"🧀" },
+    { id:"fries",   name:"Fries",   ico:"🍟" },
+    { id:"ketchup", name:"Ketchup", ico:"🍅" },
+  ];
+  const ALL_INGREDIENTS = INGREDIENTS.concat(FOOD_INGREDIENTS);
+  const FOOD_RECIPES = [
+    { name:"Burger", kind:"food", steps:["bun","patty","cheese","bun"] },
+    { name:"Fries",  kind:"food", steps:["fries","ketchup"] },
+  ];
+
   const NAMES = ["Jordan","Casey","Priya","Diego","Sam","Avery","Leah","Marcus","Ruth","Theo","Nina","Carlos","Beau","Ivy","Dante","Mara"];
+
+  // Timed, ordered training challenges.
+  // Adapt these examples to your venue's actual procedures.
+  const OPENING_CHALLENGES = [
+    {
+      title: "Get the bar ready",
+      steps: [
+        { id: "hands", name: "Wash hands", ico: "🧼" },
+        { id: "glasses", name: "Stock glasses", ico: "🥛" },
+        { id: "garnishes", name: "Prep garnishes", ico: "🍋" },
+        { id: "ice", name: "Stock ice", ico: "🧊" }
+      ],
+      seconds: 25
+    },
+    {
+      title: "Set up your station",
+      steps: [
+        { id: "hands", name: "Wash hands", ico: "🧼" },
+        { id: "tools", name: "Set out tools", ico: "🍸" },
+        { id: "cups", name: "Line up cups", ico: "🥤" }
+      ],
+      seconds: 20
+    }
+  ];
+
+  const CLEANING_CHALLENGES = [
+    {
+      title: "Wipe the bar",
+      steps: [
+        { id: "rinse", name: "Rinse glasses", ico: "🥛" },
+        { id: "wipe", name: "Wipe counter", ico: "🧽" },
+        { id: "dry", name: "Dry rail", ico: "🧻" }
+      ],
+      seconds: 18
+    },
+    {
+      title: "Restock the rail",
+      steps: [
+        { id: "caps", name: "Cap bottles", ico: "🧴" },
+        { id: "limes", name: "Restock limes", ico: "🍈" },
+        { id: "rag", name: "Wipe rail", ico: "🧽" }
+      ],
+      seconds: 18
+    }
+  ];
 
   // ---------- STATE ----------
   let queue = [];
@@ -580,6 +838,8 @@
   let spawnHandle = null;
   let running = false;
   let difficultyTimer = 0;
+  let challenge = null;      // active opening/cleaning challenge
+  let challengeAfter = null;
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
@@ -621,9 +881,10 @@
   highScorePill.textContent = "🏆 Best: " + save.highScore;
 
   // ---------- BUILD INGREDIENT RAIL ----------
-  function buildRail(){
+  function buildRail(items = INGREDIENTS){
     ingredientGrid.innerHTML = "";
-    INGREDIENTS.forEach(ing => {
+    $("rail-label").textContent = items === FOOD_INGREDIENTS ? "Kitchen" : "Speed Rail";
+    items.forEach(ing => {
       const btn = document.createElement("div");
       btn.className = "ingredient-btn";
       btn.dataset.id = ing.id;
@@ -635,13 +896,28 @@
   buildRail();
 
   // ---------- QUEUE / ORDER GENERATION ----------
-  function randomOrder(){
+  // A customer sits or stands at the bar and keeps their own drink count.
+  function newCustomer(){
+    const outfit = OUTFITS[Math.floor(Math.random()*OUTFITS.length)];
+    const sit = Math.random() < 0.4;
+    const pose = String(1 + Math.floor(Math.random()*11)).padStart(2, "0");
+    return {
+      name: NAMES[Math.floor(Math.random()*NAMES.length)],
+      sit,
+      sprite: `assets/customers/${outfit}-${sit ? "sit" : "stand" + pose}.webp`,
+      drinks: 0
+    };
+  }
+
+  // Customers who have had too many get food instead of a drink.
+  function makeOrder(customer){
     ticketCounter++;
-    const recipe = RECIPES[Math.floor(Math.random()*RECIPES.length)];
-    const name = NAMES[Math.floor(Math.random()*NAMES.length)];
+    const pool = customer.drinks >= DRUNK_AT ? FOOD_RECIPES : RECIPES;
+    const recipe = pool[Math.floor(Math.random()*pool.length)];
     return {
       id: ticketCounter,
-      name,
+      customer,
+      name: customer.name,
       recipe,
       num: String(ticketCounter).padStart(3,"0")
     };
@@ -649,7 +925,7 @@
 
   function fillQueue(){
     while(queue.length < QUEUE_VISIBLE){
-      queue.push(randomOrder());
+      queue.push(makeOrder(newCustomer()));
     }
   }
 
@@ -661,23 +937,19 @@
       chip.textContent = recipeEmoji(order.recipe.name);
       queueStrip.appendChild(chip);
     });
+    renderBar();
   }
 
   function recipeEmoji(name){
     const map = {
       "Mojito":"🍹","Margarita":"🍸","Whiskey Sour":"🥃","Rum & Coke":"🥤",
-      "Gin Fizz":"🍋","Vodka Soda":"🫧","Tequila Sunrise":"🌅","Daiquiri":"🍓"
+      "Gin Fizz":"🍋","Vodka Soda":"🫧","Tequila Sunrise":"🌅","Daiquiri":"🍓","Burger":"🍔","Fries":"🍟"
     };
     return map[name] || "🍹";
   }
 
   // ---------- DIFFICULTY ----------
-  function currentDrainRate(){
-    // base drain, ramps up slowly as more are served
-    const base = 11; // % per second at start
-    const ramp = Math.min(served * 0.35, 9);
-    return base + ramp;
-  }
+  // Drink and food orders both get a fixed DRINK_SECONDS timer.
 
   // ---------- ORDER LIFECYCLE ----------
   function nextOrder(){
@@ -685,7 +957,8 @@
     activeOrder = queue.shift();
     stepIndex = 0;
     patience = 100;
-    drainRate = currentDrainRate();
+    drainRate = 100 / DRINK_SECONDS;
+    buildRail(railFor(activeOrder));
     renderTicket();
     renderQueueStrip();
     fillQueue();
@@ -698,7 +971,7 @@
     tkDrink.textContent = activeOrder.recipe.name;
     recipeRow.innerHTML = "";
     activeOrder.recipe.steps.forEach((stepId, i) => {
-      const ing = INGREDIENTS.find(x => x.id === stepId);
+      const ing = ALL_INGREDIENTS.find(x => x.id === stepId);
       const span = document.createElement("span");
       span.className = "recipe-step" + (i < stepIndex ? " done" : (i === stepIndex ? " next" : ""));
       span.innerHTML = `<span class="num">${i+1}</span><span>${ing.ico} ${ing.name}</span>`;
@@ -708,7 +981,9 @@
 
   // ---------- TAP HANDLING ----------
   function handleTap(id, btnEl){
-    if(!running || !activeOrder) return;
+    if(!running) return;
+    if(challenge) return handleChallengeTap(id, btnEl);
+    if(!activeOrder) return;
     const expected = activeOrder.recipe.steps[stepIndex];
 
     if(id === expected){
@@ -734,6 +1009,12 @@
   }
 
   function completeOrder(){
+    if(activeOrder.recipe.kind === "food"){ completeFood(); return; }
+    const customer = activeOrder.customer;
+    customer.drinks++;
+    if(Math.random() < REORDER_CHANCE){
+      queue.splice(Math.floor(Math.random()*(queue.length+1)), 0, makeOrder(customer));
+    }
     served++;
     streak++;
     bestStreak = Math.max(bestStreak, streak);
@@ -746,7 +1027,12 @@
     if(streak > 0 && streak % 3 === 0){
       showCombo(streak);
     }
-    nextOrder();
+    if(served % MILESTONE_EVERY === 0){
+      score += MILESTONE_BONUS;
+      updateHud();
+      showBanner("🎯 " + served + " served — +$" + MILESTONE_BONUS + " milestone");
+    }
+    advance();
   }
 
   function showFeedback(text, good){
@@ -762,6 +1048,132 @@
     comboBanner.textContent = "🔥 " + n + " STREAK — TIPS UP!";
     comboBanner.classList.add("show");
     setTimeout(()=> comboBanner.classList.remove("show"), 1100);
+  }
+
+  function railFor(order){
+    return order && order.recipe.kind === "food" ? FOOD_INGREDIENTS : INGREDIENTS;
+  }
+
+  // Seated customers: the one being served first, then the line.
+  function renderBar(){
+    const scene = $("bar-seats");
+    scene.innerHTML = "";
+    const line = [activeOrder].concat(queue).filter(Boolean).slice(0, SEATS);
+    line.forEach((order, i) => {
+      const c = order.customer;
+      const drunk = c.drinks >= DRUNK_AT;
+      const seat = document.createElement("div");
+      seat.className = "seat" + (c.sit ? " sit" : "") + (i === 0 ? " active" : "");
+      const img = document.createElement("img");
+      img.src = c.sprite;
+      img.alt = c.name;
+      const tag = document.createElement("span");
+      tag.className = "seat-tag" + (drunk ? " drunk" : "");
+      tag.textContent = c.name + (drunk ? " 🥴" : "");
+      seat.appendChild(img);
+      seat.appendChild(tag);
+      scene.appendChild(seat);
+    });
+  }
+
+  // Food sobers the customer up; food does not count toward streak or milestones.
+  function completeFood(){
+    activeOrder.customer.drinks = 0;
+    score += FOOD_TIP;
+    updateHud();
+    showFeedback("+$" + FOOD_TIP + " food", true);
+    nextOrder();
+  }
+
+  function showBanner(text){
+    comboBanner.textContent = text;
+    comboBanner.classList.add("show");
+    setTimeout(()=> comboBanner.classList.remove("show"), 1300);
+  }
+
+  function setPhase(p){ gameScreen.dataset.phase = p; }
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  // Between drinks: every CLEAN_EVERY served, run a cleaning challenge first.
+  function advance(){
+    if(served % CLEAN_EVERY === 0){
+      runChallenge("clean", pick(CLEANING_CHALLENGES), () => { setPhase("rush"); nextOrder(); });
+    } else {
+      nextOrder();
+    }
+  }
+
+  // Timed, ordered challenge. Patience bar doubles as the countdown.
+  function runChallenge(kind, data, after){
+    challenge = { kind, title: data.title, steps: data.steps, index: 0 };
+    challengeAfter = after;
+    setPhase(kind);
+    buildRail(data.steps);
+    patience = 100;
+    drainRate = 100 / data.seconds;
+    renderChallenge();
+    updatePatienceBar();
+  }
+
+  function renderChallenge(){
+    const c = challenge;
+    tkName.textContent = c.title;
+    tkNum.textContent = c.kind === "open" ? "OPEN" : "CLEAN";
+    tkDrink.textContent = c.index < c.steps.length
+      ? "Step " + (c.index+1) + " of " + c.steps.length
+      : "Done";
+    renderStepRow(c.steps, c.index);
+  }
+
+  function renderStepRow(steps, idx){
+    recipeRow.innerHTML = "";
+    steps.forEach((s, i) => {
+      const span = document.createElement("span");
+      span.className = "recipe-step" + (i < idx ? " done" : (i === idx ? " next" : ""));
+      span.innerHTML = `<span class="num">${i+1}</span><span>${s.ico} ${s.name}</span>`;
+      recipeRow.appendChild(span);
+    });
+  }
+
+  // Any wrong tap in a challenge fails it.
+  function handleChallengeTap(id, btnEl){
+    const expected = challenge.steps[challenge.index];
+    if(id === expected.id){
+      btnEl.classList.add("flash-good");
+      setTimeout(()=>btnEl.classList.remove("flash-good"), 220);
+      challenge.index++;
+      renderChallenge();
+      if(challenge.index >= challenge.steps.length) finishChallenge(true);
+    } else {
+      btnEl.classList.add("flash-bad");
+      setTimeout(()=>btnEl.classList.remove("flash-bad"), 300);
+      finishChallenge(false);
+    }
+  }
+
+  function finishChallenge(passed){
+    const after = challengeAfter;
+    const kind = challenge.kind;
+    challenge = null;
+    challengeAfter = null;
+    buildRail(railFor(activeOrder));
+    if(passed){
+      showFeedback(kind === "open" ? "Bar's ready" : "Station clean", true);
+      after();
+    } else {
+      showFeedback(kind === "open" ? "Opening missed" : "Cleanup missed", false);
+      loseLife();
+      if(running) after();
+    }
+  }
+
+  // Failed challenges and walk-outs both cost a life.
+  function loseLife(){
+    lives--;
+    breakStreak();
+    updateHud();
+    if(lives <= 0) endGame();
   }
 
   function updateHud(){
@@ -782,15 +1194,9 @@
 
   // ---------- WALKOUT ----------
   function walkOut(){
-    lives--;
-    breakStreak();
     showFeedback(activeOrder.name + " Walked", false);
-    updateHud();
-    if(lives <= 0){
-      endGame();
-    } else {
-      nextOrder();
-    }
+    loseLife();
+    if(running) nextOrder();
   }
 
   // ---------- GAME LOOP ----------
@@ -800,6 +1206,7 @@
     if(patience <= 0){
       patience = 0;
       updatePatienceBar();
+      if(challenge){ finishChallenge(false); return; }
       walkOut();
       return;
     }
@@ -832,8 +1239,12 @@
     lastTs = null;
     running = true;
     updateHud();
+    challenge = null;
+    challengeAfter = null;
+    activeOrder = null;
     fillQueue();
-    nextOrder();
+    renderQueueStrip();
+    runChallenge("open", pick(OPENING_CHALLENGES), () => { setPhase("rush"); nextOrder(); });
     startScreen.classList.add("hidden");
     overScreen.classList.add("hidden");
     leaderboardScreen.classList.add("hidden");
@@ -844,6 +1255,8 @@
 
   function endGame(){
     running = false;
+    challenge = null;
+    challengeAfter = null;
     const isNewHigh = score > save.highScore;
     save.highScore = Math.max(save.highScore, score);
     save.bestStreak = Math.max(save.bestStreak, bestStreak);
@@ -869,7 +1282,7 @@
       overCopy.textContent = "Tonight's rush is in the books — and it's your best yet.";
     } else {
       overTitle.textContent = "Bar's Closed";
-      overCopy.textContent = "Three walk-outs and the night's done.";
+      overCopy.textContent = "Three lives lost to walk-outs and missed challenges. The night's done.";
     }
 
     let tier;
@@ -913,11 +1326,17 @@
   function loadRadio(){
     if(radioLoaded) return;
     radioLoaded = true;
-    const iframe = document.createElement("iframe");
-    iframe.src = RADIO_EMBED_URL;
-    iframe.setAttribute("allow", "autoplay");
-    iframe.setAttribute("title", "STV Fit live radio");
-    radioFrameWrap.appendChild(iframe);
+    if(!JUKEBOX_STREAM_URL){
+      radioFrameWrap.innerHTML = '<div class="jb-empty">Jukebox link not set yet.</div>';
+      return;
+    }
+    // Direct audio stream: tapping play is required on iOS, and stopRadio() removes the element to stop audio.
+    const audio = document.createElement("audio");
+    audio.src = JUKEBOX_STREAM_URL;
+    audio.controls = true;
+    audio.preload = "none";
+    audio.setAttribute("aria-label", JUKEBOX_TITLE);
+    radioFrameWrap.appendChild(audio);
   }
 
   function startRadio(){
