@@ -1,1 +1,159 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind the Bar | Bartending Study Lab</title>
+<style>
+:root{--ink:#171717;--paper:#f4f0e8;--card:#fffdf8;--muted:#716d65;--line:#d9d1c4;--accent:#9a6b3d;--good:#24734d;--bad:#a33d35}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+header{background:#171717;color:#f8f4ec;padding:28px max(20px,calc((100% - 1100px)/2));border-bottom:4px solid var(--accent)}
+.kicker{font:700 11px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#c9a77f}
+h1{font-size:clamp(34px,7vw,58px);margin:8px 0 4px;letter-spacing:-.04em}header p{font:14px Arial,sans-serif;color:#d3cdc3;margin:0}
+main{max-width:1100px;margin:auto;padding:22px 18px 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+nav button,.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:11px 15px;font:700 12px Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+nav button.active,.btn.primary{background:var(--ink);color:white}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:30px;margin:0 0 7px}h3{margin:0 0 8px;font-size:20px}.intro{font:14px/1.5 Arial,sans-serif;color:var(--muted);max-width:720px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);padding:14px;box-shadow:0 2px 8px #00000008}
+.card img{width:100%;height:180px;object-fit:contain;background:#eeeae2;margin-bottom:10px}
+.card p,.card li{font:13px/1.5 Arial,sans-serif;color:#514d47}
+.tag{font:700 10px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.small{font:12px Arial,sans-serif;color:var(--muted)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
+select,input{padding:11px;border:1px solid var(--line);background:white;font:14px Arial,sans-serif;max-width:100%}
+.quizbox{background:var(--card);border:1px solid var(--line);padding:18px;margin:14px 0}
+.qrow{display:grid;grid-template-columns:minmax(140px,230px) 1fr;gap:18px;align-items:center}
+.qrow img{width:100%;height:170px;object-fit:contain;background:#eeeae2}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.options label{font:13px Arial,sans-serif;border:1px solid var(--line);padding:10px;background:white;cursor:pointer}
+.options input{margin-right:7px}
+.feedback{font:700 13px Arial,sans-serif;margin-top:12px}
+.correct{color:var(--good)}.incorrect{color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--card);font:13px Arial,sans-serif}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e9e2d6}
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.recipe{background:var(--card);border:1px solid var(--line);padding:14px}
+.recipe strong{font:700 13px Arial,sans-serif}.recipe ul{padding-left:18px;margin:7px 0}
+.recipe li{font:13px/1.5 Arial,sans-serif}
+.statbar{display:flex;gap:18px;flex-wrap:wrap;background:#e9e2d6;padding:13px 15px;margin:14px 0;font:12px Arial,sans-serif}
+.statbar b{font-size:18px;display:block;margin-top:3px}
+.memory{font-size:19px;line-height:1.5;margin:10px 0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+footer{font:11px Arial,sans-serif;color:var(--muted);margin-top:30px}
+@media(max-width:600px){.qrow{grid-template-columns:1fr}.qrow img{height:150px}nav button{flex:1 1 42%}}
+</style>
+</head>
+<body>
+<header><div class="kicker">Bartending School · Study Lab</div><h1>Behind the Bar.</h1><p>Learn the glass. Know the garnish. Build the drink.</p></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="glasses">01 · Glassware</button>
+<button data-tab="matching">02 · Match drinks</button>
+<button data-tab="garnish">03 · Garnishes</button>
+<button data-tab="recipes">04 · Recipes</button>
+<button data-tab="challenge">05 · Build challenge</button>
+<button data-tab="memory">06 · Memory drill</button>
+</nav>
+<section class="panel active" id="glasses">
+<h2>Know your glassware</h2><p class="intro">Memorize the silhouette first. Then learn what belongs in it. Tap each card and say the glass name and its main use out loud.</p>
+<div class="grid" id="glassGrid"></div>
+</section>
+<section class="panel" id="matching">
+<h2>Match the drink to the glass</h2><p class="intro">Choose the best standard glass for each drink. Some drinks have accepted alternatives; the answer key notes them.</p>
+<div class="statbar"><div>Questions<b id="matchCount">0 / 10</b></div><div>Correct<b id="matchScore">0</b></div></div>
+<div id="matchQuiz"></div><button class="btn primary" id="gradeMatch">Grade all answers</button><button class="btn" id="resetMatch">Reset</button><div id="matchResult" class="feedback"></div>
+</section>
+<section class="panel" id="garnish">
+<h2>Garnish recognition</h2><p class="intro">Learn the garnish before memorizing which drink uses it. Garnish is the visual cue, aroma cue, and finishing detail.</p>
+<div class="grid" id="garnishGrid"></div>
+<hr><h3>Garnish matching drill</h3><div id="garnishQuiz"></div><button class="btn primary" id="gradeGarnish">Grade all answers</button><button class="btn" id="resetGarnish">Reset</button><div id="garnishResult" class="feedback"></div>
+</section>
+<section class="panel" id="recipes">
+<h2>Recipe library</h2><p class="intro">Start by memorizing the base spirit and the core build. Then cover the recipe and recall the measurements without looking.</p>
+<div class="controls"><input id="recipeSearch" placeholder="Search drinks or ingredients…"><select id="recipeFilter"><option value="all">All recipes</option><option>Gin</option><option>Vodka</option><option>Tequila</option><option>Rum</option><option>Whiskey</option><option>Brandy</option></select></div>
+<div class="recipe-grid" id="recipeGrid"></div>
+</section>
+<section class="panel" id="challenge">
+<h2>Build-a-drink challenge</h2><p class="intro">A full build means you can identify the glass, select the garnish, and recall the recipe. No shortcuts. The bar does not accept “I think it was something citrus.”</p>
+<div class="quizbox" id="buildBox"></div><div class="controls"><button class="btn primary" id="checkBuild">Check build</button><button class="btn" id="newBuild">New drink</button></div><div id="buildResult" class="feedback"></div>
+</section>
+<section class="panel" id="memory">
+<h2>Memory drill</h2><p class="intro">Read the prompt, answer from memory, then reveal the answer. Do not reveal first and pretend your brain did the work.</p>
+<div class="quizbox"><div class="tag" id="memoryCategory">GLASSWARE</div><div class="memory" id="memoryQuestion"></div><button class="btn primary" id="revealMemory">Reveal answer</button><p id="memoryAnswer" class="memory" hidden></p><button class="btn" id="nextMemory">Next card</button></div>
+</section>
+<footer>Study notes are based on the supplied cocktail guide and standard classic builds. Recipes can vary by bar, region, and house spec. Always follow your employer's approved recipe and responsible-service rules.</footer>
+</main>
+<script>
+const glasses=[
+{name:"Cocktail / Martini",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Cocktail-glass.jpg",use:"Stirred or shaken spirit-forward cocktails served up.",drinks:"Martini, Manhattan, Sidecar, Margarita (guide lists cocktail glass)."},
+{name:"Highball",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Highballglass.JPG",use:"Tall mixed drinks served over ice, often with a larger mixer.",drinks:"Paloma, Sex on the Beach, Zombie, Long Island Iced Tea."},
+{name:"Rocks / Old Fashioned",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Old_Fashioned_Glass.jpg",use:"Short pours, spirits on ice, and compact cocktails.",drinks:"Gin & Tonic (guide spec), Old Fashioned, spirit on the rocks."},
+{name:"Champagne flute",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Champagne_flute_MET_DP299971.jpg",use:"Sparkling wine and Champagne cocktails; narrow shape helps retain bubbles.",drinks:"French 75, Champagne, sparkling cocktails."},
+{name:"Wine glass",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Wine_glass.jpg",use:"Wine and wine-based drinks; hold by the stem to avoid warming the bowl.",drinks:"Red wine, white wine, Sangria."},
+{name:"Collins",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Highballglass.JPG",use:"Tall, relatively narrow glass for long drinks; similar to but often taller/slimmer than a highball.",drinks:"Tom Collins, John Collins, French 75 (one accepted option)."},
+{name:"Coupe",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Coupe_glass.jpg",use:"Stemmed, shallow bowl for cocktails served up.",drinks:"Aviation and other classic cocktails served without ice."},
+{name:"Margarita glass",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Margarita_glass.jpg",use:"Distinctive wide, stepped bowl; often served with a salted rim.",drinks:"Margarita."},
+{name:"Hurricane",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Hurricane_glass.jpg",use:"Tall curvy glass for tropical and crushed-ice drinks.",drinks:"Long Island Iced Tea is sometimes served in one; tropical cocktails."}
+];
+const recipes=[
+{name:"Martini",spirit:"Gin",glass:"Cocktail / Martini",garnish:"Olive or lemon twist",spec:"2½ oz gin · ½ oz dry vermouth",method:"Stir with ice until chilled; strain into a chilled cocktail glass."},
+{name:"Tom Collins",spirit:"Gin",glass:"Collins",garnish:"Lemon wheel and cherry",spec:"Gin · lemon juice · superfine sugar · soda water",method:"Shake gin, lemon and sugar with ice; strain over ice, top with soda."},
+{name:"French 75",spirit:"Gin",glass:"Champagne flute or Collins",garnish:"Lemon twist",spec:"Gin · lemon juice · sugar/simple syrup · Champagne",method:"Shake gin, lemon and syrup; strain and top with Champagne."},
+{name:"Aviation",spirit:"Gin",glass:"Coupe",garnish:"Brandied cherry or lemon twist",spec:"Gin · lemon juice · maraschino liqueur · optional crème de violette",method:"Shake with ice; fine-strain into a chilled coupe."},
+{name:"Sidecar",spirit:"Brandy",glass:"Cocktail / Martini",garnish:"Orange twist; optional sugar rim",spec:"Cognac/brandy · Cointreau · lemon juice",method:"Shake with ice; strain into a chilled cocktail glass."},
+{name:"Manhattan",spirit:"Whiskey",glass:"Cocktail / Martini",garnish:"Brandied cherry",spec:"Rye whiskey · sweet vermouth · Angostura bitters",method:"Stir with ice; strain into a chilled cocktail glass."},
+{name:"Margarita",spirit:"Tequila",glass:"Margarita glass",garnish:"Lime wheel; salt rim optional",spec:"1½ oz tequila · ½ oz triple sec · 2 oz lemon juice",method:"Shake with ice; strain into prepared glass. Guide uses lemon juice."},
+{name:"Paloma",spirit:"Tequila",glass:"Highball",garnish:"Grapefruit or lime wedge",spec:"White tequila · grapefruit soda · lime juice",method:"Build over ice and top with grapefruit soda."},
+{name:"Sex on the Beach",spirit:"Vodka",glass:"Highball",garnish:"Orange slice and cherry",spec:"Vodka · peach schnapps · orange juice · cranberry juice",method:"Build or shake with ice, depending on house spec."},
+{name:"John Collins",spirit:"Gin",glass:"Collins",garnish:"Lemon wheel and cherry",spec:"Gin · lemon juice · sugar · soda water",method:"Build or shake base, pour over ice and top with soda."},
+{name:"Gin & Tonic",spirit:"Gin",glass:"Rocks / Old Fashioned",garnish:"Lime wedge",spec:"2 oz gin · 4 oz tonic water",method:"Build over ice; add tonic gently and garnish with lime."},
+{name:"Zombie",spirit:"Rum",glass:"Highball",garnish:"Mint sprig and fruit",spec:"Light rum · dark rum · apricot brandy · overproof rum",method:"Shake with citrus/juice components per house recipe; serve over ice."},
+{name:"Long Island Iced Tea",spirit:"Vodka",glass:"Highball",garnish:"Lemon wedge",spec:"Vodka · gin · light rum · tequila · triple sec; sour mix and cola",method:"Build over ice; add cola last. Follow house measurements."},
+{name:"Sangria",spirit:"Wine",glass:"Wine glass",garnish:"Fresh citrus and seasonal fruit",spec:"Wine · fruit · optional brandy/liqueur · sweetener",method:"Combine and chill; serve over ice or chilled."},
+{name:"Tequila Sunrise",spirit:"Tequila",glass:"Highball",garnish:"Orange slice and cherry",spec:"Tequila · orange juice · grenadine",method:"Build tequila and orange juice over ice; slowly add grenadine."},
+{name:"Bloody Mary",spirit:"Vodka",glass:"Highball",garnish:"Celery stalk and lemon wedge",spec:"Vodka · tomato juice · lemon · sauces and seasonings",method:"Roll or stir with ice; season to house spec."},
+{name:"White Lady",spirit:"Gin",glass:"Cocktail / Martini",garnish:"Lemon twist",spec:"London dry gin · Cointreau · lemon juice · egg white",method:"Shake; dry-shake if using egg white, then shake with ice."},
+{name:"Blue Hawaii",spirit:"Rum",glass:"Hurricane",garnish:"Pineapple wedge and cherry",spec:"Rum · vodka · Blue Curaçao · pineapple juice · sweet-and-sour",method:"Shake with ice; serve over ice."}
+];
+const garnishes=[
+{name:"Lemon twist",cue:"A strip of lemon peel, expressed over the drink for citrus oils.",drinks:"Martini, French 75, Aviation, White Lady."},
+{name:"Lemon wheel",cue:"A round cross-section of lemon, usually placed on the rim or in the glass.",drinks:"Tom Collins, John Collins."},
+{name:"Lime wedge",cue:"A wedge of lime; squeeze if the drink calls for fresh citrus.",drinks:"Gin & Tonic, Paloma."},
+{name:"Orange slice",cue:"A full or half wheel of orange.",drinks:"Sex on the Beach, Tequila Sunrise."},
+{name:"Cocktail cherry",cue:"A preserved cherry, often brandied or maraschino.",drinks:"Manhattan, Tom Collins, Aviation."},
+{name:"Olive",cue:"A brined olive, often skewered.",drinks:"Classic Martini."},
+{name:"Salt rim",cue:"Moisten the rim with citrus, then dip in salt.",drinks:"Margarita."},
+{name:"Mint sprig",cue:"A fresh sprig, gently slapped to release aroma.",drinks:"Mojito and some tropical rum drinks."},
+{name:"Celery stalk",cue:"A crisp stalk served in the glass.",drinks:"Bloody Mary."},
+{name:"Pineapple wedge",cue:"A wedge or frond for a tropical presentation.",drinks:"Blue Hawaii and tropical cocktails."}
+];
+const matchQs=[["Martini","Cocktail / Martini"],["Tom Collins","Collins"],["Aviation","Coupe"],["Manhattan","Cocktail / Martini"],["Paloma","Highball"],["Margarita","Margarita glass"],["Sangria","Wine glass"],["French 75","Champagne flute"],["Gin & Tonic","Rocks / Old Fashioned"],["Blue Hawaii","Hurricane"]];
+const garnishQs=[["Martini","Olive or lemon twist"],["Margarita","Lime wheel; salt rim optional"],["Manhattan","Brandied cherry"],["Gin & Tonic","Lime wedge"],["Bloody Mary","Celery stalk and lemon wedge"],["French 75","Lemon twist"],["Blue Hawaii","Pineapple wedge and cherry"],["Tequila Sunrise","Orange slice and cherry"]];
+let matchAnswers={},garnishAnswers={},buildIndex=0,memIndex=0;
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+document.getElementById('glassGrid').innerHTML=glasses.map(g=>`<article class="card"><img src="${g.img}" alt="${g.name}" onerror="this.style.display='none'"><div class="tag">Glassware</div><h3>${g.name}</h3><p>${g.use}</p><p><b>Remember:</b> ${g.drinks}</p></article>`).join('');
+function renderMatch(){document.getElementById('matchQuiz').innerHTML=matchQs.map(([d,a],i)=>`<div class="quizbox"><b>${i+1}. ${d}</b><div class="options">${glasses.map(g=>`<label><input type="radio" name="m${i}" value="${g.name}" ${matchAnswers[i]===g.name?'checked':''}>${g.name}</label>`).join('')}</div></div>`).join('');document.getElementById('matchCount').textContent=Object.keys(matchAnswers).length+' / '+matchQs.length}
+renderMatch();
+document.getElementById('gradeMatch').onclick=()=>{let score=0;matchQs.forEach(([d,a],i)=>{if(matchAnswers[i]===a)score++});document.getElementById('matchScore').textContent=score;document.getElementById('matchResult').textContent=`You scored ${score} / ${matchQs.length}. Correct matches are shown in the recipe library and glass cards.`;document.getElementById('matchResult').className='feedback '+(score>=8?'correct':'')};
+document.getElementById('matchQuiz').addEventListener('change',e=>{if(e.target.name?.startsWith('m')){matchAnswers[e.target.name.slice(1)]=e.target.value;document.getElementById('matchCount').textContent=Object.keys(matchAnswers).length+' / '+matchQs.length}});
+document.getElementById('resetMatch').onclick=()=>{matchAnswers={};renderMatch();document.getElementById('matchScore').textContent='0';document.getElementById('matchResult').textContent=''};
+document.getElementById('garnishGrid').innerHTML=garnishes.map(g=>`<article class="card"><div class="tag">Garnish</div><h3>${g.name}</h3><p>${g.cue}</p><p><b>Commonly used with:</b> ${g.drinks}</p></article>`).join('');
+function renderGarnish(){document.getElementById('garnishQuiz').innerHTML=garnishQs.map(([d,a],i)=>`<div class="quizbox"><b>${i+1}. Best garnish for ${d}?</b><select data-g="${i}"><option value="">Choose garnish…</option>${garnishes.map(g=>`<option value="${g.name}" ${garnishAnswers[i]===g.name?'selected':''}>${g.name}</option>`).join('')}</select></div>`).join('')}
+renderGarnish();
+document.getElementById('garnishQuiz').addEventListener('change',e=>{if(e.target.dataset.g!==undefined)garnishAnswers[e.target.dataset.g]=e.target.value});
+document.getElementById('gradeGarnish').onclick=()=>{let score=0;garnishQs.forEach(([d,a],i)=>{let val=garnishAnswers[i];if(a.toLowerCase().includes(val?.toLowerCase())&&val)score++});document.getElementById('garnishResult').textContent=`You scored ${score} / ${garnishQs.length}. For multi-part garnishes, choose the main garnish listed in the garnish cards.`;document.getElementById('garnishResult').className='feedback '+(score>=6?'correct':'')};
+document.getElementById('resetGarnish').onclick=()=>{garnishAnswers={};renderGarnish();document.getElementById('garnishResult').textContent=''};
+function renderRecipes(){let q=document.getElementById('recipeSearch').value.toLowerCase(),f=document.getElementById('recipeFilter').value;document.getElementById('recipeGrid').innerHTML=recipes.filter(r=>(f==='all'||r.spirit===f)&&(`${r.name} ${r.spirit} ${r.glass} ${r.garnish} ${r.spec}`).toLowerCase().includes(q)).map(r=>`<article class="recipe"><div class="tag">${r.spirit} · ${r.glass}</div><h3>${r.name}</h3><p><strong>Glass:</strong> ${r.glass}<br><strong>Garnish:</strong> ${r.garnish}</p><p><strong>Core recipe:</strong> ${r.spec}</p><p><strong>Method:</strong> ${r.method}</p></article>`).join('')}
+document.getElementById('recipeSearch').oninput=renderRecipes;document.getElementById('recipeFilter').onchange=renderRecipes;renderRecipes();
+function build(){buildIndex=Math.floor(Math.random()*recipes.length);let r=recipes[buildIndex];document.getElementById('buildBox').innerHTML=`<div class="tag">Build this drink</div><h3>${r.name}</h3><p class="small">Choose the glass and garnish, then type the core recipe.</p><p><b>Glassware</b><br><select id="bglass"><option value="">Choose glass…</option>${glasses.map(g=>`<option>${g.name}</option>`).join('')}</select></p><p><b>Garnish</b><br><select id="bgarnish"><option value="">Choose garnish…</option>${garnishes.map(g=>`<option>${g.name}</option>`).join('')}</select></p><p><b>Recipe / measurements</b><br><input id="bspec" style="width:100%" placeholder="Type the ingredients and measurements from memory"></p><p class="small">The answer key will appear after you check your build.</p>`;document.getElementById('buildResult').textContent=''}
+document.getElementById('checkBuild').onclick=()=>{let r=recipes[buildIndex],g=document.getElementById('bglass').value,ga=document.getElementById('bgarnish').value,s=document.getElementById('bspec').value;document.getElementById('buildResult').innerHTML=`<span class="${g===r.glass?'correct':'incorrect'}">Glass: ${g===r.glass?'correct':'review'}.</span> <span class="${ga&&r.garnish.toLowerCase().includes(ga.toLowerCase())?'correct':'incorrect'}">Garnish: ${ga&&r.garnish.toLowerCase().includes(ga.toLowerCase())?'correct':'review'}.</span><br><br><b>Answer key:</b> ${r.glass} · ${r.garnish} · ${r.spec}<br><b>Method:</b> ${r.method}<br><span class="small">Your recipe entry: ${esc(s||'(blank)')}</span>`};
+document.getElementById('newBuild').onclick=build;build();
+const memoryCards=[...glasses.map(g=>({cat:'GLASSWARE',q:`Describe the ${g.name} glass and name one use.`,a:`${g.use} Example: ${g.drinks}`})),...garnishes.map(g=>({cat:'GARNISH',q:`What does a ${g.name} garnish look or do?`,a:`${g.cue} Common drinks: ${g.drinks}`})),...recipes.map(r=>({cat:'RECIPE',q:`Recall the core build for a ${r.name}.`,a:`${r.spec}. Glass: ${r.glass}. Garnish: ${r.garnish}. Method: ${r.method}`}))];
+function memory(){let c=memoryCards[memIndex%memoryCards.length];document.getElementById('memoryCategory').textContent=c.cat;document.getElementById('memoryQuestion').textContent=c.q;document.getElementById('memoryAnswer').textContent=c.a;document.getElementById('memoryAnswer').hidden=true}
+document.getElementById('revealMemory').onclick=()=>document.getElementById('memoryAnswer').hidden=false;document.getElementById('nextMemory').onclick=()=>{memIndex++;memory()};memory();
+</script>
+</body></html>
