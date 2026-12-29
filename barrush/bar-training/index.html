@@ -1,1 +1,563 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bartending School | Glassware Training</title>
+<style>
+:root {
+  --bg:#111;
+  --panel:#1d1d1d;
+  --gold:#c6a15b;
+  --cream:#f2eadc;
+  --muted:#aaa;
+  --green:#547b60;
+  --red:#a94b4b;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--cream);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:30px 20px;
+  text-align:center;
+  border-bottom:1px solid #444;
+}
+header .eyebrow {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:11px;
+  text-transform:uppercase;
+}
+h1 {
+  font-family:Georgia,serif;
+  font-size:clamp(32px,6vw,54px);
+  margin:12px 0;
+}
+header p { color:var(--muted); }
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:24px 16px 60px;
+}
+.progress {
+  height:7px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+  margin:20px 0;
+}
+.progress div {
+  height:100%;
+  width:0;
+  background:var(--gold);
+  transition:.3s;
+}
+.tabs {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:25px 0;
+}
+button,select {
+  font:inherit;
+}
+.tabs button,.action {
+  background:#292929;
+  border:1px solid #555;
+  color:var(--cream);
+  padding:12px 16px;
+  cursor:pointer;
+  border-radius:5px;
+}
+.tabs button.active,.action {
+  background:var(--gold);
+  color:#111;
+  border-color:var(--gold);
+  font-weight:bold;
+}
+.section { display:none; }
+.section.active { display:block; }
+h2 {
+  font-family:Georgia,serif;
+  font-size:30px;
+}
+.intro { color:var(--muted); line-height:1.6; }
+.glass-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+  margin:25px 0;
+}
+.glass-card {
+  background:var(--panel);
+  border:1px solid #393939;
+  border-radius:8px;
+  overflow:hidden;
+}
+.glass-card img {
+  width:100%;
+  height:220px;
+  object-fit:contain;
+  background:#f7f5f0;
+  padding:12px;
+}
+.glass-card .info { padding:15px; }
+.glass-card h3 { margin:0 0 8px; color:var(--gold); }
+.glass-card p {
+  color:#ccc;
+  line-height:1.5;
+  font-size:14px;
+}
+.credit {
+  font-size:10px;
+  color:#888;
+}
+.quiz-card {
+  background:var(--panel);
+  padding:22px;
+  border-radius:8px;
+  border:1px solid #444;
+  margin:18px 0;
+}
+.quiz-image {
+  display:block;
+  width:100%;
+  max-width:280px;
+  height:240px;
+  object-fit:contain;
+  background:#f7f5f0;
+  border-radius:6px;
+  margin:15px auto;
+}
+.options {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;
+}
+.options button {
+  background:#292929;
+  color:var(--cream);
+  border:1px solid #555;
+  padding:13px;
+  border-radius:5px;
+  cursor:pointer;
+}
+.options button:hover { border-color:var(--gold); }
+.options button:disabled { opacity:.75; cursor:default; }
+.feedback {
+  min-height:25px;
+  margin:15px 0;
+  font-weight:bold;
+}
+.correct { color:#86c995; }
+.incorrect { color:#e68c8c; }
+select {
+  width:100%;
+  padding:13px;
+  background:#292929;
+  color:white;
+  border:1px solid #666;
+  border-radius:5px;
+  margin:8px 0 18px;
+}
+label {
+  display:block;
+  color:var(--gold);
+  margin-top:12px;
+}
+.score {
+  color:var(--gold);
+  font-weight:bold;
+}
+.challenge {
+  background:var(--panel);
+  border:1px solid #444;
+  border-radius:8px;
+  padding:20px;
+  margin:20px 0;
+}
+.result {
+  padding:15px;
+  background:#292929;
+  border-radius:5px;
+  margin-top:15px;
+  line-height:1.7;
+}
+.small { color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">The Practical Bartender Program</div>
+  <h1>Behind the Bar</h1>
+  <p>Recognize the glass. Match the drink. Build the cocktail.</p>
+</header>
+
+<main>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="score" id="scoreDisplay">Glassware score: 0 / 0</div>
+
+  <nav class="tabs">
+    <button class="active" onclick="showSection('learn',this)">01 · Learn Glasses</button>
+    <button onclick="showSection('identify',this)">02 · Identify</button>
+    <button onclick="showSection('match',this)">03 · Match Drinks</button>
+    <button onclick="showSection('build',this)">04 · Build a Drink</button>
+  </nav>
+
+  <section id="learn" class="section active">
+    <h2>Know Your Glassware</h2>
+    <p class="intro">
+      Study the shape before memorizing the name.
+      Learn what each glass looks like and what it is used for.
+    </p>
+    <div class="glass-grid" id="glassGallery"></div>
+  </section>
+
+  <section id="identify" class="section">
+    <h2>Glass Recognition Test</h2>
+    <p class="intro">
+      Identify the glass from its photograph. No hints until you answer.
+    </p>
+    <div class="quiz-card">
+      <div id="identifyCount">Question 1</div>
+      <img id="identifyImage" class="quiz-image" alt="Glass to identify">
+      <h3 id="identifyQuestion">What glass is this?</h3>
+      <div class="options" id="identifyOptions"></div>
+      <div class="feedback" id="identifyFeedback"></div>
+      <button class="action" id="nextIdentify" onclick="nextIdentify()" hidden>Next Glass</button>
+    </div>
+  </section>
+
+  <section id="match" class="section">
+    <h2>Which Drink Goes in Which Glass?</h2>
+    <p class="intro">
+      Now connect the glass to the cocktail. Select the correct glass for each drink.
+    </p>
+    <div class="quiz-card">
+      <h3 id="matchDrink"></h3>
+      <label for="matchSelect">Choose the serving glass</label>
+      <select id="matchSelect"></select>
+      <button class="action" onclick="checkMatch()">Check Answer</button>
+      <div class="feedback" id="matchFeedback"></div>
+      <button class="action" id="nextMatch" onclick="nextMatch()" hidden>Next Drink</button>
+    </div>
+  </section>
+
+  <section id="build" class="section">
+    <h2>Build a Drink Challenge</h2>
+    <p class="intro">
+      You're behind the bar. A customer orders a cocktail.
+      Choose the right glass, recipe, and garnish.
+      Get all three right to complete the order.
+    </p>
+    <div class="challenge">
+      <div class="eyebrow">Customer Order</div>
+      <h2 id="orderName">Margarita</h2>
+      <p id="orderDescription">Build the customer's drink correctly.</p>
+
+      <label for="buildGlass">1. Choose the glass</label>
+      <select id="buildGlass"></select>
+
+      <label for="buildRecipe">2. Choose the recipe</label>
+      <select id="buildRecipe"></select>
+
+      <label for="buildGarnish">3. Choose the garnish</label>
+      <select id="buildGarnish"></select>
+
+      <button class="action" onclick="checkBuild()">Submit Order</button>
+      <div id="buildFeedback" class="result">
+        Your order is waiting.
+      </div>
+      <button class="action" onclick="nextBuild()">Next Customer</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const glasses = [
+  {
+    id:"cocktail",
+    name:"Classic Cocktail / Martini Glass",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Cocktail-glass.jpg",
+    use:"Stemmed glass with a wide, open, V-shaped bowl. Used for Martinis, Margaritas in this guide, and other cocktails served straight up.",
+    credit:"Evan-Amos, Public Domain",
+    source:"https://commons.wikimedia.org/wiki/File:Cocktail-glass.jpg"
+  },
+  {
+    id:"highball",
+    name:"Highball Glass",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Highballglass.JPG",
+    use:"Tall, straight-sided glass. Commonly used for mixed drinks served over ice, such as Palomas and Sex on the Beach.",
+    credit:"HisSpaceResearch, Public Domain",
+    source:"https://commons.wikimedia.org/wiki/File:Highballglass.JPG"
+  },
+  {
+    id:"rocks",
+    name:"Lowball / Old Fashioned / Rocks Glass",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Old_Fashioned_Glass.jpg",
+    use:"Short, sturdy glass with a broad base. Used for whiskey on the rocks and drinks such as a Gin and Tonic in this guide.",
+    credit:"Andreas Argirakis, CC BY-SA 3.0",
+    source:"https://commons.wikimedia.org/wiki/File:Old_Fashioned_Glass.jpg"
+  },
+  {
+    id:"flute",
+    name:"Champagne Flute",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Champagne_flute_MET_DP299971.jpg",
+    use:"Tall, narrow, stemmed glass. Its shape helps preserve bubbles in sparkling drinks such as Champagne cocktails.",
+    credit:"Metropolitan Museum of Art collection",
+    source:"https://commons.wikimedia.org/wiki/File:Champagne_flute_MET_DP299971.jpg"
+  },
+  {
+    id:"wine",
+    name:"Wine Glass",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Wine_glass.jpg",
+    use:"Stemmed glass with a rounded bowl. The wider top allows wine to breathe. Hold it by the stem.",
+    credit:"Scmtb49, GNU FDL / CC license",
+    source:"https://commons.wikimedia.org/wiki/File:Wine_glass.jpg"
+  },
+  {
+    id:"collins",
+    name:"Collins Glass",
+    image:"https://commons.wikimedia.org/wiki/Special:FilePath/Highballglass.JPG",
+    use:"Tall, narrow glass similar to a highball but traditionally taller. Used for Tom Collins, John Collins and French 75 in the guide.",
+    credit:"Highball reference image; Collins glass is a similar tall format.",
+    source:"https://commons.wikimedia.org/wiki/File:Highballglass.JPG"
+  }
+];
+
+const drinks = [
+  {name:"Martini",glass:"cocktail",recipe:"Gin and dry vermouth",garnish:"Olive or lemon twist"},
+  {name:"Margarita",glass:"cocktail",recipe:"Tequila, triple sec and lemon juice",garnish:"Lime slice and salt rim"},
+  {name:"Sidecar",glass:"cocktail",recipe:"Cognac, Cointreau and lemon juice",garnish:"Orange wheel or lemon twist"},
+  {name:"Manhattan",glass:"cocktail",recipe:"Rye whiskey, sweet vermouth and bitters",garnish:"Maraschino cherries"},
+  {name:"Paloma",glass:"highball",recipe:"White tequila, grapefruit soda and lime",garnish:"Grapefruit wedge"},
+  {name:"Sex on the Beach",glass:"highball",recipe:"Vodka, peach schnapps, orange and cranberry juice",garnish:"Orange slice or cherry"},
+  {name:"Zombie",glass:"highball",recipe:"Light rum, dark rum, apricot brandy and juices",garnish:"Cherry and orange slice"},
+  {name:"Long Island Iced Tea",glass:"highball",recipe:"Vodka, gin, rum, tequila and triple sec",garnish:"Lemon wedge"},
+  {name:"Gin and Tonic",glass:"rocks",recipe:"Gin and tonic water",garnish:"Lime slice"},
+  {name:"French 75",glass:"collins",recipe:"Gin, lemon, sugar and Champagne",garnish:"Lemon twist"},
+  {name:"Tom Collins",glass:"collins",recipe:"Gin, lemon, sugar and soda water",garnish:"Lemon slices and cherry"},
+  {name:"Sangria",glass:"wine",recipe:"Wine with fruit and other ingredients",garnish:"Fresh fruit"}
+];
+
+const garnishes = [
+  "Olive or lemon twist",
+  "Lime slice and salt rim",
+  "Orange wheel or lemon twist",
+  "Maraschino cherries",
+  "Grapefruit wedge",
+  "Orange slice or cherry",
+  "Cherry and orange slice",
+  "Lemon wedge",
+  "Lime slice",
+  "Lemon twist",
+  "Lemon slices and cherry",
+  "Fresh fruit"
+];
+
+let score=0,attempts=0;
+let identifyIndex=0,matchIndex=0,buildIndex=0;
+let identifyAnswered=false,matchAnswered=false,buildAnswered=false;
+
+function showSection(id,button) {
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  updateProgress();
+}
+
+function updateProgress() {
+  document.getElementById("progressBar").style.width =
+    Math.min(100,(attempts/18)*100)+"%";
+  document.getElementById("scoreDisplay").textContent =
+    `Score: ${score} correct out of ${attempts} answered`;
+}
+
+function addOptions(select,items) {
+  select.innerHTML='<option value="">Choose an answer...</option>';
+  items.forEach(item=>{
+    const option=document.createElement("option");
+    option.value=item.value;
+    option.textContent=item.label;
+    select.appendChild(option);
+  });
+}
+
+function renderGallery() {
+  const gallery=document.getElementById("glassGallery");
+  glasses.forEach(g=>{
+    const card=document.createElement("article");
+    card.className="glass-card";
+    card.innerHTML=`
+      <img src="${g.image}" alt="${g.name}" loading="lazy">
+      <div class="info">
+        <h3>${g.name}</h3>
+        <p>${g.use}</p>
+        <div class="credit">${g.credit} ·
+          <a href="${g.source}" target="_blank" rel="noopener" style="color:#c6a15b">Image source</a>
+        </div>
+      </div>`;
+    gallery.appendChild(card);
+  });
+}
+
+function shuffle(items) {
+  return [...items].sort(()=>Math.random()-.5);
+}
+
+function loadIdentify() {
+  identifyAnswered=false;
+  const g=glasses[identifyIndex%glasses.length];
+  document.getElementById("identifyCount").textContent=
+    `Question ${identifyIndex+1} of ${glasses.length}`;
+  document.getElementById("identifyImage").src=g.image;
+  document.getElementById("identifyQuestion").textContent=
+    "What is the name of this glass?";
+  document.getElementById("identifyFeedback").textContent="";
+  document.getElementById("nextIdentify").hidden=true;
+
+  const choices=shuffle(glasses).slice(0,4);
+  if(!choices.some(x=>x.id===g.id)) choices[0]=g;
+
+  const container=document.getElementById("identifyOptions");
+  container.innerHTML="";
+  shuffle(choices).forEach(choice=>{
+    const btn=document.createElement("button");
+    btn.textContent=choice.name;
+    btn.onclick=()=>answerIdentify(choice.id,g.id,btn);
+    container.appendChild(btn);
+  });
+}
+
+function answerIdentify(selected,correct,button) {
+  if(identifyAnswered)return;
+  identifyAnswered=true;
+  attempts++;
+  const feedback=document.getElementById("identifyFeedback");
+  if(selected===correct) {
+    score++;
+    feedback.textContent="Correct. You recognized the glass.";
+    feedback.className="feedback correct";
+  } else {
+    feedback.textContent="Not quite. Study the shape and try to remember it.";
+    feedback.className="feedback incorrect";
+  }
+  document.querySelectorAll("#identifyOptions button").forEach(b=>b.disabled=true);
+  document.getElementById("nextIdentify").hidden=false;
+  updateProgress();
+}
+
+function nextIdentify() {
+  identifyIndex++;
+  if(identifyIndex>=glasses.length) identifyIndex=0;
+  loadIdentify();
+}
+
+function loadMatch() {
+  matchAnswered=false;
+  const drink=drinks[matchIndex%drinks.length];
+  document.getElementById("matchDrink").textContent=drink.name;
+  document.getElementById("matchFeedback").textContent="";
+  document.getElementById("nextMatch").hidden=true;
+  addOptions(document.getElementById("matchSelect"),
+    glasses.map(g=>({value:g.id,label:g.name})));
+}
+
+function checkMatch() {
+  if(matchAnswered)return;
+  const drink=drinks[matchIndex%drinks.length];
+  const selected=document.getElementById("matchSelect").value;
+  if(!selected) {
+    document.getElementById("matchFeedback").textContent="Choose a glass first.";
+    return;
+  }
+  matchAnswered=true;
+  attempts++;
+  const correct=selected===drink.glass;
+  if(correct)score++;
+  const glass=glasses.find(g=>g.id===drink.glass);
+  const feedback=document.getElementById("matchFeedback");
+  feedback.textContent=correct
+    ?"Correct. "+drink.name+" belongs in the "+glass.name+"."
+    :"Not quite. The guide matches "+drink.name+" with the "+glass.name+".";
+  feedback.className="feedback "+(correct?"correct":"incorrect");
+  document.getElementById("nextMatch").hidden=false;
+  updateProgress();
+}
+
+function nextMatch() {
+  matchIndex++;
+  if(matchIndex>=drinks.length)matchIndex=0;
+  loadMatch();
+}
+
+function loadBuild() {
+  buildAnswered=false;
+  const drink=drinks[buildIndex%drinks.length];
+  document.getElementById("orderName").textContent=drink.name;
+  document.getElementById("orderDescription").textContent=
+    "Prepare the correct presentation for this customer's order.";
+  document.getElementById("buildFeedback").textContent="Your order is waiting.";
+
+  addOptions(document.getElementById("buildGlass"),
+    glasses.map(g=>({value:g.id,label:g.name})));
+  addOptions(document.getElementById("buildRecipe"),
+    drinks.map(d=>({value:d.recipe,label:d.recipe})));
+  addOptions(document.getElementById("buildGarnish"),
+    garnishes.map(g=>({value:g,label:g})));
+}
+
+function checkBuild() {
+  if(buildAnswered)return;
+  const drink=drinks[buildIndex%drinks.length];
+  const glass=document.getElementById("buildGlass").value;
+  const recipe=document.getElementById("buildRecipe").value;
+  const garnish=document.getElementById("buildGarnish").value;
+
+  if(!glass||!recipe||!garnish) {
+    document.getElementById("buildFeedback").textContent=
+      "Complete all three selections before sending the order.";
+    return;
+  }
+  buildAnswered=true;
+  attempts++;
+  const glassCorrect=glass===drink.glass;
+  const recipeCorrect=recipe===drink.recipe;
+  const garnishCorrect=garnish===drink.garnish;
+  const total=[glassCorrect,recipeCorrect,garnishCorrect].filter(Boolean).length;
+  score+=total;
+  const correctGlass=glasses.find(g=>g.id===drink.glass);
+
+  document.getElementById("buildFeedback").innerHTML=`
+    <strong>${total===3?"ORDER COMPLETE": "ORDER REVIEW"}</strong><br>
+    Glass: ${glassCorrect?"Correct":"Incorrect"}<br>
+    Recipe: ${recipeCorrect?"Correct":"Incorrect"}<br>
+    Garnish: ${garnishCorrect?"Correct":"Incorrect"}<br><br>
+    Correct glass: ${correctGlass.name}<br>
+    Correct recipe: ${drink.recipe}<br>
+    Correct garnish: ${drink.garnish}
+  `;
+  updateProgress();
+}
+
+function nextBuild() {
+  buildIndex++;
+  if(buildIndex>=drinks.length)buildIndex=0;
+  loadBuild();
+}
+
+renderGallery();
+loadIdentify();
+loadMatch();
+loadBuild();
+</script>
+</body>
+</html>
+
